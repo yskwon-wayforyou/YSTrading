@@ -13,7 +13,6 @@ from ml_pipeline.dataset import ParquetDataset, dataset_summary
 
 def run() -> int:
     with tempfile.TemporaryDirectory() as d:
-
         pq = Path(d) / "s.parquet"
         pd.DataFrame(
             [{"open": 1, "high": 2, "low": 1, "close": 2, "volume": 100}],

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-stock-trading"
-version = "0.1.0"
+version = "0.1.1"
 description = "KIS API manual trading GUI with addon ML hooks"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -30,6 +30,7 @@ dev = [
   "pytest-asyncio>=0.24",
   "respx>=0.21",
   "ruff>=0.8",
+  "build>=1.2",
 ]
 
 [project.scripts]
@@ -57,7 +58,7 @@ addons = "packages/addons"
 [tool.ruff]
 line-length = 120
 target-version = "py39"
-src = ["packages", "tests"]
+src = ["packages", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

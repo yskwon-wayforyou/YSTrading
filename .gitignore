@@ -1,6 +1,7 @@
 # auto_stock_trading (merged with GitHub Python template)
 *.sqlite3
 .DS_Store
+.release_notes.md
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
