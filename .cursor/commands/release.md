@@ -21,7 +21,7 @@ description: 빌드·회귀 테스트·(/push 포함) 원격 반영 후 릴리�
 - **패키지 빌드 (sdist + wheel)**:
   - `make build-dist` (내부적으로 `python -m build`; `dist/` 생성·검증)
   - 빌드 실패 시 `pyproject.toml` / 패키지 메타 수정 후 재시도.
-- (선택) **데스크톱 프리즈 로컬 스모크**([09-distribution-deliverables.md](../../doc/09-distribution-deliverables.md)): `pip install -e ".[freeze,gui]"` 후 `make freeze-desktop`(해당 OS에서만 ZIP/DMG 또는 ZIP 생성 성공까지 확인).
+- (선택) **데스크톱 프리즈 로컬 스모크**(`doc/09-distribution-deliverables.md` 참고): `pip install -e ".[freeze,gui]"` 후 `make freeze-desktop`(해당 OS에서만 ZIP/DMG 또는 ZIP 생성 성공까지 확인).
 
 ## 2. 버전 및 태그 정책
 
