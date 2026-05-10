@@ -14,6 +14,15 @@ def isolated_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
 
 
 @pytest.fixture
+def isolated_home_vault_autoload(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """HOME 격리; 볼트 자동 로드 기본값(환경변수 미설정 시 on)을 유지한다."""
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("AST_KIS_AUTOLOAD_VAULT", raising=False)
+    return tmp_path
+
+
+@pytest.fixture
 def unblock_run_blocking(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "gui_desktop.main.run_blocking",

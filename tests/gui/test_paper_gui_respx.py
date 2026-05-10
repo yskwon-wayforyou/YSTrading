@@ -9,7 +9,11 @@ import respx
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox
 
-from gui.test_helpers import fill_live_profile_fields, fill_paper_profile_fields
+from gui.test_helpers import (
+    fill_live_profile_fields,
+    fill_paper_profile_fields,
+    recent_event_types,
+)
 from kis_core.config import DEFAULT_KIS_LIVE_BASE_URL_STR, DEFAULT_KIS_PAPER_BASE_URL_STR
 
 BASE_P = DEFAULT_KIS_PAPER_BASE_URL_STR.rstrip("/")
@@ -27,15 +31,6 @@ def _ok_rt() -> httpx.Response:
     return httpx.Response(200, json={"rt_cd": "0", "msg1": "ok"})
 
 
-def _recent_event_types(mw, *, last: int = 15) -> list[str]:
-    n = mw.log_table.rowCount()
-    out = []
-    for r in range(max(0, n - last), n):
-        it = mw.log_table.item(r, 2)
-        out.append(it.text() if it else "")
-    return out
-
-
 @respx.mock
 def test_scenario_paper_ping_token_qt_click(main_window, qtbot, monkeypatch) -> None:
     warnings: list[object] = []
@@ -50,7 +45,7 @@ def test_scenario_paper_ping_token_qt_click(main_window, qtbot, monkeypatch) -> 
     qtbot.wait(800)
 
     assert tok.call_count >= 1
-    assert "connection_ok" in _recent_event_types(main_window)
+    assert "connection_ok" in recent_event_types(main_window)
     assert not warnings
 
 
@@ -72,7 +67,7 @@ def test_scenario_paper_balance_qt_click(main_window, qtbot, monkeypatch) -> Non
     qtbot.wait(800)
 
     assert bal.call_count >= 1
-    assert "balance_ok" in _recent_event_types(main_window)
+    assert "balance_ok" in recent_event_types(main_window)
 
 
 @respx.mock
@@ -94,7 +89,7 @@ def test_scenario_paper_buy_order_qt_click(main_window, qtbot, monkeypatch) -> N
     qtbot.wait(800)
 
     assert order.call_count >= 1
-    assert "order_response" in _recent_event_types(main_window)
+    assert "order_response" in recent_event_types(main_window)
 
 
 @respx.mock

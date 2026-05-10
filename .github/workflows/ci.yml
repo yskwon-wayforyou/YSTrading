@@ -23,7 +23,7 @@ jobs:
       - name: Ruff
         run: ruff check packages tests scripts && ruff format --check packages tests scripts
       - name: Pytest
-        run: pytest -q
+        run: pytest -q -m "not local_full_gui"
 
   ml-smoke:
     runs-on: ubuntu-latest

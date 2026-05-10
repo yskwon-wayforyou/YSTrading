@@ -74,3 +74,6 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 pythonpath = ["tests"]
+markers = [
+  "local_full_gui: 느리거나 ML extras(sklearn)가 필요한 GUI 시나리오 — CI 기본 pytest에서 제외",
+]
