@@ -2,6 +2,11 @@
 *.sqlite3
 .DS_Store
 .release_notes.md
+credentials/kis_vault.enc
+
+# Plaintext credential drafts — keep committing only vault_plain.example.json
+**/vault_plain.local.json
+**/patch_live_only.local.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

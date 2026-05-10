@@ -97,6 +97,12 @@ class MainWindow(QWidget):
         row2.addWidget(self.app_secret)
         layout.addLayout(row2)
 
+        vault_row = QHBoxLayout()
+        self.btn_vault_load = QPushButton("암호화 볼트에서 자격증명 불러오기")
+        self.btn_vault_load.clicked.connect(self.on_load_from_vault)
+        vault_row.addWidget(self.btn_vault_load)
+        layout.addLayout(vault_row)
+
         self._banner = QLabel()
         self._banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._banner)
@@ -150,11 +156,63 @@ class MainWindow(QWidget):
         layout.addWidget(self.log_table)
 
         self.profile.currentTextChanged.connect(self.refresh_banner)
+        self.profile.currentTextChanged.connect(self._on_profile_maybe_vault)
 
         os.environ["AST_ARTIFACT_DIR"] = str(self._artifact_path().expanduser().resolve())
         run_blocking(self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={})))
         self.refresh_banner()
         self.reload_log()
+        self._autoload_vault_if_configured()
+
+    def on_load_from_vault(self) -> None:
+        self._load_vault_into_form(interactive=True)
+
+    def _on_profile_maybe_vault(self, _profile: str) -> None:
+        self._autoload_vault_if_configured()
+
+    def _autoload_vault_if_configured(self) -> None:
+        flag = os.environ.get("AST_KIS_AUTOLOAD_VAULT", "1").strip().lower()
+        if flag in ("0", "false", "no", "off"):
+            return
+        self._load_vault_into_form(interactive=False)
+
+    def _load_vault_into_form(self, *, interactive: bool) -> None:
+        from kis_core.kis_vault import KisVaultError, load_kis_vault, profile_credentials, resolve_vault_path
+
+        path = resolve_vault_path()
+        if path is None:
+            if interactive:
+                QMessageBox.information(
+                    self,
+                    "볼트",
+                    "볼트 파일이 없습니다.\n"
+                    "· credentials/kis_vault.enc (프로젝트 루트 기준)\n"
+                    "~/.auto_stock_trading/kis_vault.enc\n"
+                    "· 또는 환경변수 AST_KIS_VAULT_PATH",
+                )
+            return
+        if not os.environ.get("AST_KIS_VAULT_KEY"):
+            if interactive:
+                QMessageBox.warning(
+                    self,
+                    "볼트",
+                    "AST_KIS_VAULT_KEY 가 설정되어 있어야 합니다.",
+                )
+            return
+        try:
+            vault = load_kis_vault(path)
+            cred = profile_credentials(vault, kind=self.profile.currentText())
+            self.app_key.setText(cred["app_key"])
+            self.app_secret.setText(cred["app_secret"])
+            bu = cred.get("base_url")
+            if isinstance(bu, str) and bu.strip():
+                self.base_url.setText(bu.strip())
+            if interactive:
+                self._audit("vault_loaded", {"path": str(path), "profile": self.profile.currentText()})
+                QMessageBox.information(self, "볼트", "현재 선택된 프로필용 키를 불러왔습니다.")
+        except KisVaultError as exc:
+            if interactive:
+                QMessageBox.critical(self, "볼트", str(exc))
 
     def _artifact_path(self) -> Path:
         raw = self.artifact_dir.text().strip()
