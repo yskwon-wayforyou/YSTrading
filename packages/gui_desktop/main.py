@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -47,6 +49,28 @@ class MainWindow(QWidget):
         self._addon_host = AddonHost()
 
         layout = QVBoxLayout(self)
+
+        ar = QHBoxLayout()
+        ar.addWidget(QLabel("ML 아티팩트 디렉터리"))
+        default_art = Path.home() / ".auto_stock_trading/artifacts/demo"
+        self.artifact_dir = QLineEdit(str(default_art))
+        ar.addWidget(self.artifact_dir)
+        self.btn_art_apply = QPushButton("환경 반영 후 애드온 재시작")
+        self.btn_art_apply.clicked.connect(self.on_reload_addons_env)
+        ar.addWidget(self.btn_art_apply)
+        layout.addLayout(ar)
+
+        ml_row = QHBoxLayout()
+        self.btn_train_demo = QPushButton("데모 모델 학습 (합성 종가)")
+        self.btn_train_demo.clicked.connect(self.on_train_demo_model)
+        ml_row.addWidget(self.btn_train_demo)
+        self.btn_model_hint = QPushButton("모델 제안 (seed_closes)")
+        self.btn_model_hint.clicked.connect(self.on_model_hint)
+        ml_row.addWidget(self.btn_model_hint)
+        self.btn_export_events = QPushButton("이벤트 JSONL 내보내기")
+        self.btn_export_events.clicked.connect(self.on_export_events_jsonl)
+        ml_row.addWidget(self.btn_export_events)
+        layout.addLayout(ml_row)
 
         layout.addWidget(QLabel("프로필 / 엔드포인트"))
 
@@ -127,9 +151,91 @@ class MainWindow(QWidget):
 
         self.profile.currentTextChanged.connect(self.refresh_banner)
 
+        os.environ["AST_ARTIFACT_DIR"] = str(self._artifact_path().expanduser().resolve())
         run_blocking(self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={})))
         self.refresh_banner()
         self.reload_log()
+
+    def _artifact_path(self) -> Path:
+        raw = self.artifact_dir.text().strip()
+        return Path(raw) if raw else Path.home() / ".auto_stock_trading/artifacts/demo"
+
+    def on_reload_addons_env(self) -> None:
+        os.environ["AST_ARTIFACT_DIR"] = str(self._artifact_path().expanduser().resolve())
+
+        async def doit() -> None:
+            await self._addon_host.shutdown()
+            await self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={}))
+
+        try:
+            run_blocking(doit())
+            self._audit("addon_reloaded", {"AST_ARTIFACT_DIR": os.environ["AST_ARTIFACT_DIR"]})
+            QMessageBox.information(self, "애드온", "재시작했습니다.")
+        except Exception as exc:
+            QMessageBox.critical(self, "애드온", str(exc))
+
+    def on_train_demo_model(self) -> None:
+        try:
+            from ml_pipeline.train_demo_model import train_demo
+        except ImportError:
+            QMessageBox.warning(
+                self,
+                "ML",
+                'scikit-learn 등이 필요합니다: pip install -e ".[ml]"',
+            )
+            return
+
+        root = self._artifact_path().expanduser()
+        root.mkdir(parents=True, exist_ok=True)
+
+        async def doit() -> None:
+            await asyncio.to_thread(lambda: train_demo(out_dir=root, seed=0))
+            os.environ["AST_ARTIFACT_DIR"] = str(root.resolve())
+            await self._addon_host.shutdown()
+            await self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={}))
+
+        try:
+            run_blocking(doit())
+            self._audit("train_demo_ok", {"out_dir": str(root.resolve())})
+            QMessageBox.information(self, "학습", f"저장 위치:\n{root.resolve()}")
+        except Exception as exc:
+            self._audit("train_demo_failed", {"error": str(exc)})
+            QMessageBox.critical(self, "학습", str(exc))
+
+    def on_model_hint(self) -> None:
+        root = self._artifact_path().expanduser()
+        sj = root / "seed_closes.json"
+        snap: dict[str, object] = {}
+        if sj.exists():
+            snap["closes_json_path"] = str(sj)
+
+        async def collect() -> list[dict[str, object]]:
+            ctx = AddonContext(profile_kind=self.profile.currentText(), extra={})
+            merged: list[dict[str, object]] = []
+            for a in self._addon_host.addons:
+                fn = getattr(a, "propose_action", None)
+                if fn is None:
+                    continue
+                hint = await fn(ctx, snap)
+                if hint is not None:
+                    merged.append({"addon": getattr(a, "name", "?"), "hint": hint})
+            return merged
+
+        try:
+            out = run_blocking(collect())
+            self._audit("model_hint", {"path": str(root), "n": len(out)})
+            QMessageBox.information(self, "제안", json.dumps(out, ensure_ascii=False, indent=2)[:4000])
+        except Exception as exc:
+            QMessageBox.critical(self, "제안", str(exc))
+
+    def on_export_events_jsonl(self) -> None:
+        out = self._prefs.data_dir / "events_export.jsonl"
+        try:
+            n = self._store.export_jsonl(out)
+            self._audit("events_exported", {"path": str(out), "rows": n})
+            QMessageBox.information(self, "내보내기", f"{n}건 → {out}")
+        except Exception as exc:
+            QMessageBox.critical(self, "내보내기", str(exc))
 
     def refresh_banner(self) -> None:
         if self.profile.currentText() == ProfileKind.LIVE.value:

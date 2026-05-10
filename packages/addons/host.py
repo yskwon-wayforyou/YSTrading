@@ -36,11 +36,23 @@ class NoOpAddon:
         return None
 
 
-class AddonHost:
-    """Loads addons (stub: single noop)."""
+def _default_addons() -> list[TradingAddon]:
+    addons: list[TradingAddon] = [NoOpAddon()]
+    try:
+        from addons.inference_addon import DemoSklearnInferenceAddon
 
-    def __init__(self) -> None:
-        self.addons: list[TradingAddon] = [NoOpAddon()]
+        addons.append(DemoSklearnInferenceAddon())
+
+    except Exception:
+        pass
+    return addons
+
+
+class AddonHost:
+    """Registers optional addons (noop + inference when sklearn artifacts exist)."""
+
+    def __init__(self, addons: list[TradingAddon] | None = None) -> None:
+        self.addons = addons if addons is not None else _default_addons()
 
     async def startup(self, ctx: AddonContext) -> None:
         for a in self.addons:

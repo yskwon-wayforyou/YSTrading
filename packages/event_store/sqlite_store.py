@@ -70,6 +70,19 @@ class EventStore:
         assert rowid is not None
         return rowid
 
+    def chronologically(self, limit: int | None = None) -> list[TradingEvent]:
+        """Ascending by id — for export / labeling."""
+
+        sql = """SELECT ts_utc, profile, event_type, payload_json, correlation_id
+                 FROM events ORDER BY id ASC"""
+        params: tuple[Any, ...] = ()
+        if limit is not None:
+            sql += " LIMIT ?"
+            params = (int(limit),)
+        with self._connect() as c:
+            rows = c.execute(sql, params).fetchall()
+        return self._rows_to_events(rows)
+
     def recent(self, limit: int = 100) -> list[TradingEvent]:
         with self._connect() as c:
             rows = c.execute(
@@ -77,6 +90,27 @@ class EventStore:
                     FROM events ORDER BY id DESC LIMIT ?""",
                 (limit,),
             ).fetchall()
+        return EventStore._rows_to_events(rows)
+
+    def export_jsonl(self, path: Path, *, limit: int | None = None) -> int:
+        """Write chronological events as JSON Lines (one object per row)."""
+
+        events = self.chronologically(limit)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as fh:
+            for ev in events:
+                row = {
+                    "ts_utc": ev.ts_utc,
+                    "profile": ev.profile,
+                    "event_type": ev.event_type,
+                    "payload": ev.payload,
+                    "correlation_id": ev.correlation_id,
+                }
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return len(events)
+
+    @staticmethod
+    def _rows_to_events(rows: list[Any]) -> list[TradingEvent]:
         out: list[TradingEvent] = []
         for ts, profile, etype, payload_s, corr in rows:
             out.append(

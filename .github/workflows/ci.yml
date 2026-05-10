@@ -39,3 +39,7 @@ jobs:
           pip install -e ".[dev,ml]"
       - name: Dataset smoke
         run: python scripts/smoke_ml_baseline.py
+      - name: Train demo sklearn artifact
+        run: train-demo-model --output /tmp/ast_demo_ml_ci
+      - name: ML unit tests (sklearn addon)
+        run: pytest -q tests/unit/test_ml_demo_pipeline.py
