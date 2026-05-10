@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from pydantic import ValidationError as PydanticValidationError
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QGuiApplication
 from PySide6.QtWidgets import (
@@ -589,7 +590,7 @@ class MainWindow(QMainWindow):
                 quantity=int(self.qty.text().strip()),
                 limit_price=int(self.px.text().strip()),
             )
-        except (ProfileMismatchError, KISValidationError, ValueError) as exc:
+        except (ProfileMismatchError, KISValidationError, ValueError, PydanticValidationError) as exc:
             QMessageBox.warning(self, "파라미터", str(exc))
             return
 
