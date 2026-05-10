@@ -12,6 +12,8 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QComboBox,
+    QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -94,34 +96,47 @@ class MainWindow(QMainWindow):
         ml_row.addWidget(self.btn_export_events)
         layout.addLayout(ml_row)
 
-        layout.addWidget(QLabel("현재 활성 프로필 (모의투자 / 실전투자) — 재시작 시 유지"))
+        layout.addWidget(
+            QLabel("아래에 모의·실전 키를 각각 입력합니다. API 호출 시 사용할 프로필만 위에서 고릅니다."),
+        )
 
-        row = QHBoxLayout()
+        row_pf = QHBoxLayout()
+        row_pf.addWidget(QLabel("현재 API 프로필 — 잔고·주문·연결 테스트에 사용 (재시작 시 유지)"))
         self.profile = QComboBox()
         self.profile.addItems([ProfileKind.PAPER.value, ProfileKind.LIVE.value])
         self.profile.blockSignals(True)
         startup = self._gui_settings.startup_profile_kind
         self.profile.setCurrentIndex(1 if startup == ProfileKind.LIVE.value else 0)
         self.profile.blockSignals(False)
-        row.addWidget(self.profile)
+        row_pf.addWidget(self.profile)
+        row_pf.addStretch(1)
+        layout.addLayout(row_pf)
 
-        row.addWidget(QLabel("REST base URL"))
-        self.base_url = QLineEdit()
-        self.base_url.setPlaceholderText("https://openapivts.koreainvestment.com:29443")
-        row.addWidget(self.base_url)
-        layout.addLayout(row)
+        grp_p = QGroupBox("모의투자 (paper)")
+        form_p = QFormLayout(grp_p)
+        self.paper_base_url = QLineEdit()
+        self.paper_base_url.setPlaceholderText(DEFAULT_KIS_PAPER_BASE_URL_STR)
+        self.paper_app_key = QLineEdit()
+        self.paper_app_key.setEchoMode(QLineEdit.EchoMode.Password)
+        self.paper_app_secret = QLineEdit()
+        self.paper_app_secret.setEchoMode(QLineEdit.EchoMode.Password)
+        form_p.addRow(QLabel("REST base URL"), self.paper_base_url)
+        form_p.addRow(QLabel("App Key"), self.paper_app_key)
+        form_p.addRow(QLabel("App Secret"), self.paper_app_secret)
+        layout.addWidget(grp_p)
 
-        row2 = QHBoxLayout()
-        row2.addWidget(QLabel("AppKey"))
-        self.app_key = QLineEdit()
-        self.app_key.setEchoMode(QLineEdit.EchoMode.Password)
-        row2.addWidget(self.app_key)
-
-        row2.addWidget(QLabel("AppSecret"))
-        self.app_secret = QLineEdit()
-        self.app_secret.setEchoMode(QLineEdit.EchoMode.Password)
-        row2.addWidget(self.app_secret)
-        layout.addLayout(row2)
+        grp_l = QGroupBox("실전투자 (live)")
+        form_l = QFormLayout(grp_l)
+        self.live_base_url = QLineEdit()
+        self.live_base_url.setPlaceholderText(DEFAULT_KIS_LIVE_BASE_URL_STR)
+        self.live_app_key = QLineEdit()
+        self.live_app_key.setEchoMode(QLineEdit.EchoMode.Password)
+        self.live_app_secret = QLineEdit()
+        self.live_app_secret.setEchoMode(QLineEdit.EchoMode.Password)
+        form_l.addRow(QLabel("REST base URL"), self.live_base_url)
+        form_l.addRow(QLabel("App Key"), self.live_app_key)
+        form_l.addRow(QLabel("App Secret"), self.live_app_secret)
+        layout.addWidget(grp_l)
 
         vault_row = QHBoxLayout()
         self.btn_vault_load = QPushButton("암호화 볼트에서 자격증명 불러오기")
@@ -198,21 +213,12 @@ class MainWindow(QMainWindow):
         from gui_desktop.settings_dialog import SettingsDialog, dialog_seed_vault_dict
 
         gs = load_gui_settings()
-        seed_main = None
-        if self.app_key.text().strip() or self.app_secret.text().strip():
-            seed_main = (
-                self.profile.currentText(),
-                {
-                    "app_key": self.app_key.text().strip(),
-                    "app_secret": self.app_secret.text().strip(),
-                    "base_url": self.base_url.text().strip(),
-                },
-            )
+        seed_main = self._credentials_from_main_widgets()
         dlg = SettingsDialog(
             self,
             startup_profile_kind=gs.startup_profile_kind,
             seed_vault_doc=dialog_seed_vault_dict(),
-            seed_from_main=seed_main,
+            seed_from_main=seed_main or None,
         )
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
@@ -232,7 +238,24 @@ class MainWindow(QMainWindow):
         save_startup_profile_kind(profile_text)
         self._gui_settings.startup_profile_kind = profile_text
         self.refresh_banner()
-        self._autoload_vault_if_configured()
+
+    def _credential_block(self, kind: str) -> tuple[QLineEdit, QLineEdit, QLineEdit]:
+        if kind == ProfileKind.PAPER.value:
+            return self.paper_base_url, self.paper_app_key, self.paper_app_secret
+        return self.live_base_url, self.live_app_key, self.live_app_secret
+
+    def _credentials_from_main_widgets(self) -> dict[str, dict[str, str]]:
+        """메인 창에서 설정 대화로 넘길 paper/live 블록(입력이 하나라도 있을 때만 포함)."""
+
+        out: dict[str, dict[str, str]] = {}
+        for kind in (ProfileKind.PAPER.value, ProfileKind.LIVE.value):
+            url_e, key_e, sec_e = self._credential_block(kind)
+            pu = url_e.text().strip()
+            pk = key_e.text().strip()
+            ps = sec_e.text().strip()
+            if pu or pk or ps:
+                out[kind] = {"base_url": pu, "app_key": pk, "app_secret": ps}
+        return out
 
     def _persist_account_prefs(self) -> None:
         self._gui_settings = persist_account_fields(cano=self.cano.text(), acnt_prdt_cd=self.acnt_prdt.text())
@@ -268,15 +291,17 @@ class MainWindow(QMainWindow):
             return
         try:
             vault = load_kis_vault(path)
-            cred = profile_credentials(vault, kind=self.profile.currentText())
-            self.app_key.setText(cred["app_key"])
-            self.app_secret.setText(cred["app_secret"])
-            bu = cred.get("base_url")
-            if isinstance(bu, str) and bu.strip():
-                self.base_url.setText(bu.strip())
+            for kind in (ProfileKind.PAPER.value, ProfileKind.LIVE.value):
+                cred = profile_credentials(vault, kind=kind)
+                url_e, key_e, sec_e = self._credential_block(kind)
+                key_e.setText(cred["app_key"])
+                sec_e.setText(cred["app_secret"])
+                bu = cred.get("base_url")
+                if isinstance(bu, str) and bu.strip():
+                    url_e.setText(bu.strip())
             if interactive:
-                self._audit("vault_loaded", {"path": str(path), "profile": self.profile.currentText()})
-                QMessageBox.information(self, "볼트", "현재 선택된 프로필용 키를 불러왔습니다.")
+                self._audit("vault_loaded", {"path": str(path), "profiles": "paper+live"})
+                QMessageBox.information(self, "볼트", "모의·실전 키를 모두 불러왔습니다.")
         except KisVaultError as exc:
             if interactive:
                 QMessageBox.critical(self, "볼트", str(exc))
@@ -371,15 +396,16 @@ class MainWindow(QMainWindow):
             self._banner.setText("모의투자")
 
     def _build_profile_model(self) -> KisProfile:
-        raw = self.base_url.text().strip()
         kind = ProfileKind(self.profile.currentText())
+        url_e, key_e, sec_e = self._credential_block(kind.value)
+        raw = url_e.text().strip()
         if not raw:
             raw = DEFAULT_KIS_LIVE_BASE_URL_STR if kind == ProfileKind.LIVE else DEFAULT_KIS_PAPER_BASE_URL_STR
         return KisProfile(
             kind=kind,
             base_url=raw,
-            app_key=self.app_key.text().strip() or "_",
-            app_secret=self.app_secret.text().strip() or "_",
+            app_key=key_e.text().strip() or "_",
+            app_secret=sec_e.text().strip() or "_",
         )
 
     def on_ping_token(self) -> None:

@@ -56,7 +56,7 @@ class SettingsDialog(QDialog):
         *,
         startup_profile_kind: str,
         seed_vault_doc: dict[str, Any] | None = None,
-        seed_from_main: tuple[str, dict[str, str]] | None = None,
+        seed_from_main: dict[str, dict[str, str]] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("설정 — 모의/실전 및 자격증명")
@@ -65,16 +65,21 @@ class SettingsDialog(QDialog):
         vd: dict[str, Any] = dict(seed_vault_doc or {})
         vd.setdefault("schema", 1)
 
-        if seed_from_main is not None:
-            pk, creds = seed_from_main
-            vd.setdefault(pk, {})
-            if isinstance(vd[pk], dict):
+        if seed_from_main:
+            for pk, creds in seed_from_main.items():
+                if not isinstance(creds, dict):
+                    continue
+                vd.setdefault(pk, {})
+                blk = vd[pk]
+                if not isinstance(blk, dict):
+                    vd[pk] = {}
+                    blk = vd[pk]
                 if creds.get("app_key"):
-                    vd[pk]["app_key"] = creds["app_key"]
+                    blk["app_key"] = creds["app_key"]
                 if creds.get("app_secret"):
-                    vd[pk]["app_secret"] = creds["app_secret"]
+                    blk["app_secret"] = creds["app_secret"]
                 if creds.get("base_url"):
-                    vd[pk]["base_url"] = creds["base_url"]
+                    blk["base_url"] = creds["base_url"]
 
         root = QVBoxLayout(self)
 
