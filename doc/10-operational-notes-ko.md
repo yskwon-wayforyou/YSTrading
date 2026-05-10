@@ -59,7 +59,7 @@
 
 - 태그 `v*` 또는 수동 실행으로 바이너리 아티팩트가 생성된다 ([09](09-distribution-deliverables.md)): `desktop-artifacts.yml`(Win/Mac), **`android-apk.yml`(APK zip)**.
 - **Android APK** 현재 버전은 **데스크톱 기능과 다른 Kotlin 셸**이므로 기능 동일 여부를 가정하지 않는다.
-- **이메일로 APK 공유**: Cursor/EI 에이전트 환경은 일반 사용자 메일 계정 SMTP로 발송하지 않는다. GitHub Actions **Artifacts**에서 `AutoStockTrader-android-debug-apk-zip` 를 내려받거나, Releases에 첨부한 뒤 로컬에서 메일 클라이언트로 전송한다. (`scripts/send_android_zip_via_mail_guide.sh` 참고)
+- **이메일로 APK 공유**: GitHub Actions **Artifacts**에서 `AutoStockTrader-android-debug-apk-zip` 를 내려받은 뒤 로컬에서 보낸다. `AST_SMTP_GMAIL` · `AST_SMTP_APP_PASSWORD`(또는 `.env.example` 의 대체 이름)가 있으면 `scripts/send_android_zip_email.sh` 로 SMTP 발송 가능. Himalaya 사용자는 `brew install himalaya` 후 `scripts/setup_himalaya_gmail.sh` 로 `~/.config/himalaya/config.toml` 생성(비밀번호는 헬퍼가 환경 변수에서 조회).
 - 코드 서명·플레이 콘솔 업로드·윈/mac 서명 등 **상용 분배**는 별도([01 §7 로드맵 E](01-requirements.md)).
 
 ---
