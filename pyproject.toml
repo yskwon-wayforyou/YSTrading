@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-stock-trading"
-version = "0.1.1"
+version = "0.1.2"
 description = "KIS API manual trading GUI with addon ML hooks"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -31,6 +31,10 @@ dev = [
   "respx>=0.21",
   "ruff>=0.8",
   "build>=1.2",
+]
+freeze = [
+  "pyinstaller>=6.6",
+  "pyinstaller-hooks-contrib>=2024.8",
 ]
 
 [project.scripts]

@@ -50,3 +50,9 @@
 ## 3. 모의투자 패리티 체크리스트 (수동/UAT 참고)
 
 - 모의에서 수행한 시나리오(조회→주문→확정)를 실계좌 UAT 에서 동일 순서로 반복한다.
+
+## 4. 데스크톱 프리즈(PyInstaller) 회귀
+
+- **목적**: 패키징 누락 모듈으로 인한 즉시 종료 방지.
+- **범위**: CI `desktop-artifacts` 잡 또는 릴리스 직전 로컬에서 `python scripts/build_desktop_bundle.py` 성공 여부.
+- **스모크**: 산출 실행 파일/앱을 **헤드리스에서는 생략**하고, 사람이 창 표시까지 확인할 수 있는지 UAT에 한 줄 포함 ([09-distribution-deliverables.md](09-distribution-deliverables.md)).

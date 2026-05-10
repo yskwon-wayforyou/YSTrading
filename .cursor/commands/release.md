@@ -21,6 +21,7 @@ description: 빌드·회귀 테스트·(/push 포함) 원격 반영 후 릴리�
 - **패키지 빌드 (sdist + wheel)**:
   - `make build-dist` (내부적으로 `python -m build`; `dist/` 생성·검증)
   - 빌드 실패 시 `pyproject.toml` / 패키지 메타 수정 후 재시도.
+- (선택) **데스크톱 프리즈 로컬 스모크**([09-distribution-deliverables.md](../../doc/09-distribution-deliverables.md)): `pip install -e ".[freeze,gui]"` 후 `make freeze-desktop`(해당 OS에서만 ZIP/DMG 또는 ZIP 생성 성공까지 확인).
 
 ## 2. 버전 및 태그 정책
 
@@ -54,8 +55,9 @@ description: 빌드·회귀 테스트·(/push 포함) 원격 반영 후 릴리�
 - `gh release create "$GIT_TAG" --title "auto-stock-trading $GIT_TAG" --notes-file .release_notes.md`
 - 이미 Release가 있다면 종료 상태만 요약해서 사용자에게 알리고 재실행하지 않거나, `--clobber`/삭제 여부는 **사용자가 명시했을 때만** 사용한다.
 - **비밀·토큰·URL 내 시크릿**은 채팅과 로그에 남기지 않는다.
-- 선택: `dist/*` 업로드가 필요하면 같은 명령에 `dist/*.tar.gz dist/*.whl` 등 패턴 추가(파일 존재할 때만).
+- 선택: `dist/*`(Python 패키지) 업로드가 필요하면 같은 명령에 `dist/*.tar.gz dist/*.whl` 등 패턴 추가(파일 존재할 때만).
+- **데스크톱 실행 파일 패키지**는 같은 태그 푸시로 **`.github/workflows/desktop-artifacts.yml`** 가 Win/mac 아티팩트를 Actions에 올린다. 마무리 응답에 해당 워크플로 실행 페이지를 함께 안내한다(사용자가 ZIP/DMG/선택 시 Setup.exe를 내려받을 수 있게).
 
 ## 7. 마무리 (한국어 짧게)
 
-- 적용 버전 태그, GitHub Release URL(공개 페이지 경로), 로컬 `make release-check`·`build-dist` 성공 여부를 요약한다.
+- 적용 버전 태그, GitHub Release URL, `desktop-artifacts` 워크플로 결과(있다면), 로컬 `make release-check`·`build-dist` 성공 여부를 요약한다.

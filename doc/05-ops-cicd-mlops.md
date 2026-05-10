@@ -21,8 +21,22 @@ ML 무거운 의존성 잡은 **별 workflow** 또는 `workflow_dispatch` 로 �
 
 ## 4. 아티팩트
 
-- 릴리즈: PyInstaller 등은 태그 기반 워크플로로 후속 추가.
+### 4.1 Python 패키지·모델
+
+- `python -m build` → sdist/wheel (패키지 레지스트리 또는 Release asset).
 - 모델: Git LFS 또는 Release asset; 실험 메타는 MLflow 또는 JSON 로그.
+
+### 4.2 데스크톱 설치 산출물 (단계 D)
+
+Windows **실행 파일 + 설치 프로그램**(Inno Setup), macOS **`.app`/ZIP·DMG** 정의 및 CI 경로는 **[09-distribution-deliverables.md](09-distribution-deliverables.md)** 를 단일 근거로 한다.
+
+| 워크플로 | 역할 |
+|----------|------|
+| `ci.yml` | lint/test/ML 스모크 |
+| `desktop-artifacts.yml` | 태그 `v*.*.*` 또는 `workflow_dispatch` 시 Win/mac PyInstaller 번들 및 아카이브 |
+| 릴리스 커맨드 | [.cursor/commands/release.md](../.cursor/commands/release.md) — GitHub Release 본문 + (선택) 바이너리 첨부 |
+
+로컬 스모크: `pip install -e ".[freeze,gui]"` 후 `python scripts/build_desktop_bundle.py`.
 
 ## 5. 분기별 작업
 

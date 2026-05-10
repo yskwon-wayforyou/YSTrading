@@ -48,6 +48,20 @@
 - 본 저장소는 **교육·개인 개발 목적**의 참고 구현이다. 실제 투자 손실·API 약관 위반·세법·자본시장법 준수는 **전적으로 사용자 책임**이다.
 - KIS·KRX·데이터 제공자 약관을 준수해야 한다 ([08](08-opensource-and-data-sources.md)).
 
-## 6. 추적
+## 6. 개발 단계 (로드맵)
+
+단계 번호는 **우선 순위 근사**이며, 병행 가능한 항목은 같은 스프린트에 묶을 수 있다.
+
+| 단계 | 범위 | 산출·문서 |
+|------|------|-----------|
+| **A** 핵심 기능 | `kis_core`(paper/live), 조회·수동 주문, RiskGuard 최소 | [03](03-kis-integration.md), 테스트 [06](06-testing-strategy.md) |
+| **B** 데이터·관측 | 이벤트 스토어, 감사 로그 UI, 데이터 export | [04](04-data-and-ml.md) Tier3 |
+| **C** ML 루프 | 학습 파이프라인·데모 추론 addon·아티팩트 | [04](04-data-and-ml.md), [05](05-ops-cicd-mlops.md) ML 잡 |
+| **D** **배포 산출물** | PyInstaller 번들 **+** Win **설치 프로그램(Inno)** · macOS **.app/.zip·DMG** CI; 릴리스 자산 업로드 | **[09-distribution-deliverables.md](09-distribution-deliverables.md)** |
+| **E** 운영 강화 | 코드 서명·공증(macOS)·Windows 스토어 외 채널은 선택 | [07](07-security-and-uat.md), [09](09-distribution-deliverables.md) §5–6 |
+
+**단계 D**가 이전 로드맵에 명시되지 않았다면, **설계 고정 후** 레포 내 `workflow_dispatch`/태그 기반 빌드로 채워 넣는다.
+
+## 7. 추적
 
 - API 문서 버전·갱신일: [03-kis-integration.md](03-kis-integration.md).

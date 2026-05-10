@@ -5,8 +5,6 @@ import os
 from pathlib import Path
 from typing import Any
 
-import joblib
-
 from ml_pipeline.feature_eng import compute_features
 
 
@@ -29,6 +27,8 @@ class DemoSklearnInferenceAddon:
         self._pipe = None
 
     async def on_startup(self, ctx: Any) -> None:
+        import joblib
+
         _ = ctx
         self.root = _artifact_root(self._explicit_root)
         mp = self.root / "model.joblib"
@@ -41,13 +41,11 @@ class DemoSklearnInferenceAddon:
         self._pipe = None
 
     async def propose_action(self, ctx: Any, snapshot: dict[str, Any]) -> dict[str, Any] | None:
-
         _ = ctx
         if self._pipe is None:
             return {"status": "no_model", "detail": f"missing {self.root / 'model.joblib'}"}
 
         closes = snapshot.get("closes")
-
         if closes is None:
             pjson = snapshot.get("closes_json_path")
             if pjson and Path(pjson).exists():

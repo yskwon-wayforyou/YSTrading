@@ -1,4 +1,4 @@
-.PHONY: lint format test install editable regress build-dist smoke-ml release-check
+.PHONY: lint format test install editable regress build-dist smoke-ml release-check freeze-desktop
 
 editable:
 	pip install -e ".[gui,dev]"
@@ -26,5 +26,8 @@ release-check: regress smoke-ml
 
 build-dist:
 	python -m build
+
+freeze-desktop:
+	python scripts/build_desktop_bundle.py
 
 install: editable

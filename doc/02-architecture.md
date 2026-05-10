@@ -65,4 +65,4 @@ flowchart TB
 ## 6. 참고 문서
 
 - KIS 연동: [03-kis-integration.md](03-kis-integration.md)
-- CI/CD: [05-ops-cicd-mlops.md](05-ops-cicd-mlops.md)
+- CI/CD·릴리스 산출물: [05-ops-cicd-mlops.md](05-ops-cicd-mlops.md), [09-distribution-deliverables.md](09-distribution-deliverables.md)
