@@ -33,8 +33,10 @@ def _load_dotenv_if_needed(path: Path) -> None:
 
 
 def resolve_smtp_credentials() -> tuple[str, str]:
+    """morning-digest(morning_digest.mjs) 과 동일: GOOGLE_EMAIL + GOOGLE_APP_PASSWORD 지원."""
     user = (
         os.environ.get("AST_SMTP_GMAIL")
+        or os.environ.get("GOOGLE_EMAIL")
         or os.environ.get("GMAIL_USER")
         or os.environ.get("SMTP_USER")
         or os.environ.get("EMAIL")
@@ -42,6 +44,7 @@ def resolve_smtp_credentials() -> tuple[str, str]:
     ).strip()
     password = (
         os.environ.get("AST_SMTP_APP_PASSWORD")
+        or os.environ.get("GOOGLE_APP_PASSWORD")
         or os.environ.get("GMAIL_APP_PASSWORD")
         or os.environ.get("HIMALAYA_APP_PASSWORD")
         or os.environ.get("SMTP_PASS")
@@ -63,9 +66,10 @@ def send_via_gmail(
     if not user or not password:
         raise SystemExit(
             "SMTP 자격증명이 비어 있습니다. 다음 중 하나를 설정하세요:\n"
-            "  우선: AST_SMTP_GMAIL + AST_SMTP_APP_PASSWORD\n"
-            "  대체: GMAIL_USER + GMAIL_APP_PASSWORD, 또는 SMTP_USER + SMTP_PASS\n"
-            "프로젝트 루트의 .env에 두면 본 스크립트가 읽습니다(키가 이미 export 된 경우 제외)."
+            "  • morning-digest 와 동일: GOOGLE_EMAIL + GOOGLE_APP_PASSWORD\n"
+            "  또는: AST_SMTP_GMAIL + AST_SMTP_APP_PASSWORD\n"
+            "  기타 대체: GMAIL_USER·SMTP_USER + GMAIL_APP_PASSWORD·SMTP_PASS …\n"
+            "프로젝트 루트 `.env`(또는 GitHub Secrets) 에 두면 읽습니다(이미 export 된 변수는 건드리지 않음)."
         )
 
     msg = EmailMessage()
@@ -117,14 +121,31 @@ def main() -> int:
     if args.require_env or args.check_env:
         return 0 if user and pw else 2
 
-    if not args.to_addrs:
-        parser.error("--to ADDR 가 필요합니다")
+    to_addrs = list(args.to_addrs or [])
+    if not to_addrs:
+        fb = (
+            os.environ.get("AST_ANDROID_ZIP_MAIL_TO")
+            or os.environ.get("AST_SMTP_FALLBACK_TO")
+            or ""
+        ).strip()
+        if fb:
+            to_addrs = [fb]
+        else:
+            lu, _pw = resolve_smtp_credentials()
+            if lu.strip():
+                to_addrs = [lu.strip()]
+    if not to_addrs:
+        parser.error(
+            "수신 주소 없음: --to ADDR 또는 AST_ANDROID_ZIP_MAIL_TO, "
+            "또는 GOOGLE_EMAIL/AST_SMTP_GMAIL 등 발신 설정으로 채워진 주소"
+        )
+
     attaches = [Path(p).expanduser().resolve() for p in (args.attach or [])]
     for p in attaches:
         if not p.is_file():
             raise SystemExit(f"첨부 파일 없음: {p}")
 
-    send_via_gmail(to_addrs=args.to_addrs, subject=args.subject, body=args.body, attaches=attaches)
+    send_via_gmail(to_addrs=to_addrs, subject=args.subject, body=args.body, attaches=attaches)
     print("SMTP 전송 완료")
     return 0
 

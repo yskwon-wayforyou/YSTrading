@@ -58,7 +58,7 @@ description: 빌드·회귀 테스트·(/push 포함) 원격 반영 후 릴리�
 - 선택: `dist/*`(Python 패키지) 업로드가 필요하면 같은 명령에 `dist/*.tar.gz dist/*.whl` 등 패턴 추가(파일 존재할 때만).
 - **데스크톱 실행 파일 패키지**는 같은 태그 푸시로 **`.github/workflows/desktop-artifacts.yml`** 가 Win/mac 아티팩트를 Actions에 올린다. 마무리 응답에 해당 워크플로 실행 페이지를 함께 안내한다(사용자가 ZIP/DMG/선택 시 Setup.exe를 내려받을 수 있게).
 - **`android-apk.yml`** 같은 태그로 **Android Debug APK**(zip)·아티팩트 업로드를 트리거한다. 기능은 레포 안내 문서 참고.[09-distribution-deliverables.md](../../doc/09-distribution-deliverables.md)
-- **SMTP 자동 발송**: 클라우드 에이전트가 사용자 Gmail로 대신 접속하지는 않지만, 로컬에 `AST_SMTP_GMAIL`·`AST_SMTP_APP_PASSWORD` 등을 두면(프로젝트 `.env` 또는 셸 `export`) APK zip은 `scripts/send_android_zip_email.sh` 로 보낼 수 있다. Himalaya는 `scripts/setup_himalaya_gmail.sh` 참고.
+- **SMTP·APK 메일**: `morning_digest.mjs` 과 동일하게 **`GOOGLE_EMAIL` + `GOOGLE_APP_PASSWORD`** 를 쓸 수 있다(GitHub에서는 Actions secrets). 채워지면 **`android-apk.yml`** 에서 빌드 후 자동 메일까지 시도(없으면 스킵). 로컬은 `scripts/send_android_zip_email.sh` · Himalaya `scripts/setup_himalaya_gmail.sh`.
 
 ## 7. 마무리 (한국어 짧게)
 

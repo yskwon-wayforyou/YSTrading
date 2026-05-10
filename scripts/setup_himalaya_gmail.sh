@@ -13,15 +13,15 @@ if [[ -f "$REPO/.env" ]]; then
   set +a
 fi
 
-GMAIL="${AST_SMTP_GMAIL:-${GMAIL_USER:-${SMTP_USER:-${EMAIL:-}}}}"
+GMAIL="${AST_SMTP_GMAIL:-${GOOGLE_EMAIL:-${GMAIL_USER:-${SMTP_USER:-${EMAIL:-}}}}}"
 
 if [[ -z "$GMAIL" ]]; then
-  echo "오류: Gmail 주소가 비어 있습니다. AST_SMTP_GMAIL (또는 GMAIL_USER, SMTP_USER, EMAIL) 설정 후 다시 실행하세요." >&2
+  echo "오류: Gmail 주소가 비어 있습니다. GOOGLE_EMAIL(morning-digest 동일)·AST_SMTP_GMAIL 또는 GMAIL_USER 등 설정 후 다시 실행하세요." >&2
   exit 1
 fi
 
-if [[ -z "${AST_SMTP_APP_PASSWORD:-${GMAIL_APP_PASSWORD:-${HIMALAYA_APP_PASSWORD:-${SMTP_PASS:-${SMTP_PASSWORD:-}}}}}" ]]; then
-  echo "오류: AST_SMTP_APP_PASSWORD (또는 GMAIL_APP_PASSWORD, HIMALAYA_APP_PASSWORD, SMTP_PASS 등) 가 비어 있습니다." >&2
+if [[ -z "${AST_SMTP_APP_PASSWORD:-${GOOGLE_APP_PASSWORD:-${GMAIL_APP_PASSWORD:-${HIMALAYA_APP_PASSWORD:-${SMTP_PASS:-${SMTP_PASSWORD:-}}}}}}" ]]; then
+  echo "오류: GOOGLE_APP_PASSWORD(AST_SMTP_APP_PASSWORD 등 동급)·GMAIL_APP_PASSWORD … 가 비어 있습니다." >&2
   exit 1
 fi
 
@@ -33,6 +33,7 @@ cat >"$HELPER_SCRIPT" <<'HELPEOF'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ -n "${AST_SMTP_APP_PASSWORD:-}" ]]; then printf '%s' "$AST_SMTP_APP_PASSWORD"; exit 0; fi
+if [[ -n "${GOOGLE_APP_PASSWORD:-}" ]]; then printf '%s' "$GOOGLE_APP_PASSWORD"; exit 0; fi
 if [[ -n "${GMAIL_APP_PASSWORD:-}" ]]; then printf '%s' "$GMAIL_APP_PASSWORD"; exit 0; fi
 if [[ -n "${HIMALAYA_APP_PASSWORD:-}" ]]; then printf '%s' "$HIMALAYA_APP_PASSWORD"; exit 0; fi
 if [[ -n "${SMTP_PASS:-}" ]]; then printf '%s' "$SMTP_PASS"; exit 0; fi

@@ -53,6 +53,21 @@ jobs:
           ls -la "$APK"
           (cd "$(dirname "$APK")" && zip -r "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk.zip" "$(basename "$APK")")
 
+      - name: Email APK zip (optional; same Gmail as morning-digest)
+        env:
+          GOOGLE_EMAIL: ${{ secrets.GOOGLE_EMAIL }}
+          GOOGLE_APP_PASSWORD: ${{ secrets.GOOGLE_APP_PASSWORD }}
+          AST_ANDROID_ZIP_MAIL_TO: ${{ secrets.AST_ANDROID_ZIP_MAIL_TO }}
+        run: |
+          if [ -z "${GOOGLE_EMAIL:-}" ] || [ -z "${GOOGLE_APP_PASSWORD:-}" ]; then
+            echo "Skip email: add GitHub Secrets GOOGLE_EMAIL + GOOGLE_APP_PASSWORD (morning_digest.mjs 과 동일)."
+            exit 0
+          fi
+          python3 "$GITHUB_WORKSPACE/scripts/send_mail_smtp_env.py" \
+            --subject "AutoStockTrader Android APK v${{ steps.pv.outputs.ver }} (zip)" \
+            --body "GitHub Actions debug APK(zip) 첨부." \
+            --attach "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: AutoStockTrader-android-debug-apk-zip
