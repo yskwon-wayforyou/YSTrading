@@ -13,9 +13,11 @@ from kis_core.config import ProfileKind
 class GuiPersistentSettings:
     """지속 저장 스키마."""
 
-    schema: int = 1
-    # 시작·재시작 시 ``QComboBox`` 에 반영되는 프로필 (모의 우선 기본값).
+    schema: int = 2
     startup_profile_kind: str = ProfileKind.PAPER.value
+    # 잔고 조회 편의 (선택): KIS 증권 계좌 CANO·상품코드
+    account_cano: str = ""
+    account_acnt_prdt_cd: str = "01"
 
 
 def gui_settings_path() -> Path:
@@ -41,13 +43,33 @@ def load_gui_settings() -> GuiPersistentSettings:
         sch = int(raw.get("schema", 1))
     except (TypeError, ValueError):
         sch = 1
-    return GuiPersistentSettings(schema=sch, startup_profile_kind=startup)
+    cano_s = raw.get("account_cano", "")
+    cano = str(cano_s).strip() if isinstance(cano_s, (str, int, float)) else ""
+    prdt_s = raw.get("account_acnt_prdt_cd", "01")
+    prdt = str(prdt_s).strip() if isinstance(prdt_s, (str, int, float)) else "01"
+    if not prdt:
+        prdt = "01"
+    return GuiPersistentSettings(
+        schema=max(sch, 2),
+        startup_profile_kind=startup,
+        account_cano=cano,
+        account_acnt_prdt_cd=prdt,
+    )
 
 
 def save_gui_settings(gs: GuiPersistentSettings) -> None:
+    gs.schema = max(gs.schema, 2)
     p = gui_settings_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(asdict(gs), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def persist_account_fields(*, cano: str, acnt_prdt_cd: str) -> GuiPersistentSettings:
+    gs = load_gui_settings()
+    gs.account_cano = cano.strip()
+    gs.account_acnt_prdt_cd = acnt_prdt_cd.strip() or "01"
+    save_gui_settings(gs)
+    return gs
 
 
 def save_startup_profile_kind(kind: str) -> None:

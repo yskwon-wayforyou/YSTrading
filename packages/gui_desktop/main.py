@@ -27,7 +27,12 @@ from PySide6.QtWidgets import (
 from addons.host import AddonContext, AddonHost
 from event_store.sqlite_store import EventStore
 from gui_desktop.async_util import run_blocking
-from gui_desktop.gui_settings import load_gui_settings, save_gui_settings, save_startup_profile_kind
+from gui_desktop.gui_settings import (
+    load_gui_settings,
+    persist_account_fields,
+    save_gui_settings,
+    save_startup_profile_kind,
+)
 from kis_core.client import KisHttpClient
 from kis_core.config import (
     DEFAULT_KIS_LIVE_BASE_URL_STR,
@@ -138,8 +143,11 @@ class MainWindow(QMainWindow):
         self.cano.setPlaceholderText("예: 12345678")
         acc.addWidget(self.cano)
         acc.addWidget(QLabel("상품코드(2)"))
-        self.acnt_prdt = QLineEdit("01")
+        self.acnt_prdt = QLineEdit(self._gui_settings.account_acnt_prdt_cd or "01")
         acc.addWidget(self.acnt_prdt)
+        self.cano.setText(self._gui_settings.account_cano)
+        self.cano.editingFinished.connect(self._persist_account_prefs)
+        self.acnt_prdt.editingFinished.connect(self._persist_account_prefs)
         layout.addLayout(acc)
 
         self.btn_bal = QPushButton("통합잔고 조회 (스텁 TR/경로)")
@@ -211,9 +219,7 @@ class MainWindow(QMainWindow):
         self._gui_settings.startup_profile_kind = dlg.startup_profile_kind()
         save_gui_settings(self._gui_settings)
         self.profile.blockSignals(True)
-        self.profile.setCurrentIndex(
-            1 if self._gui_settings.startup_profile_kind == ProfileKind.LIVE.value else 0
-        )
+        self.profile.setCurrentIndex(1 if self._gui_settings.startup_profile_kind == ProfileKind.LIVE.value else 0)
         self.profile.blockSignals(False)
         save_startup_profile_kind(self.profile.currentText())
         self.refresh_banner()
@@ -227,6 +233,9 @@ class MainWindow(QMainWindow):
         self._gui_settings.startup_profile_kind = profile_text
         self.refresh_banner()
         self._autoload_vault_if_configured()
+
+    def _persist_account_prefs(self) -> None:
+        self._gui_settings = persist_account_fields(cano=self.cano.text(), acnt_prdt_cd=self.acnt_prdt.text())
 
     def _autoload_vault_if_configured(self) -> None:
         flag = os.environ.get("AST_KIS_AUTOLOAD_VAULT", "1").strip().lower()
@@ -365,11 +374,7 @@ class MainWindow(QMainWindow):
         raw = self.base_url.text().strip()
         kind = ProfileKind(self.profile.currentText())
         if not raw:
-            raw = (
-                DEFAULT_KIS_LIVE_BASE_URL_STR
-                if kind == ProfileKind.LIVE
-                else DEFAULT_KIS_PAPER_BASE_URL_STR
-            )
+            raw = DEFAULT_KIS_LIVE_BASE_URL_STR if kind == ProfileKind.LIVE else DEFAULT_KIS_PAPER_BASE_URL_STR
         return KisProfile(
             kind=kind,
             base_url=raw,
@@ -486,6 +491,9 @@ class MainWindow(QMainWindow):
 
 
 def main() -> None:
+    from gui_desktop.env_bootstrap import default_dotenv_search_paths, load_optional_dotenv
+
+    load_optional_dotenv(default_dotenv_search_paths())
     app = QApplication([])
     mw = MainWindow()
     mw.resize(900, 600)

@@ -36,3 +36,4 @@
 
 - 요구사항: [01-requirements.md](01-requirements.md)
 - 테스트: [06-testing-strategy.md](06-testing-strategy.md)
+- 운영 유의 통합본: [10-operational-notes-ko.md](10-operational-notes-ko.md)

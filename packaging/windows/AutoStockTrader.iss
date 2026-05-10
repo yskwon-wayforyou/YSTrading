@@ -4,7 +4,7 @@
 ; Build: "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\windows\AutoStockTrader.iss
 
 #define MyAppName "Auto Stock Trader"
-#define MyAppVersion "0.1.4"
+#define MyAppVersion "0.1.5"
 #define MyAppPublisher "auto_stock_trading"
 #define MyAppExeName "AutoStockTrader.exe"
 

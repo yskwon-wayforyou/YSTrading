@@ -132,9 +132,7 @@ class SettingsDialog(QDialog):
         hint.setWordWrap(True)
         root.addWidget(hint)
 
-        box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
+        box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         box.accepted.connect(self._on_accept)
         box.rejected.connect(self.reject)
         root.addWidget(box)
@@ -192,9 +190,7 @@ class SettingsDialog(QDialog):
             QMessageBox.critical(self, "볼트", str(e))
             return
 
-        self._result_startup = (
-            ProfileKind.LIVE.value if self._rb_live.isChecked() else ProfileKind.PAPER.value
-        )
+        self._result_startup = ProfileKind.LIVE.value if self._rb_live.isChecked() else ProfileKind.PAPER.value
         QMessageBox.information(self, "저장", "설정 및 암호화 볼트를 저장했습니다.")
         self.accept()
 

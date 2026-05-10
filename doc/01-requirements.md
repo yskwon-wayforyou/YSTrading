@@ -65,3 +65,4 @@
 ## 7. 추적
 
 - API 문서 버전·갱신일: [03-kis-integration.md](03-kis-integration.md).
+- 운영·유의사항 요약: [10-operational-notes-ko.md](10-operational-notes-ko.md).
