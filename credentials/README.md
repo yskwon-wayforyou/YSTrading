@@ -44,7 +44,9 @@
 
 ## GUI
 
-`AST_KIS_VAULT_KEY` + 볼트 파일이 있으면 기동 시(및 프로필 전환 시) 자동 채움(`AST_KIS_AUTOLOAD_VAULT=0` 으로 끔). 또는 **암호화 볼트에서 자격증명 불러오기** 버튼.
+- **앱 → 설정…**: 모의투자 / 실전투자 탭에서 키를 **한 번에** 입력·저장하면 `~/.auto_stock_trading/kis_vault.enc` 에 암호화 반영( `AST_KIS_VAULT_KEY` 필요).
+- 시작 시 사용할 프로필(모의 기본)은 `~/.auto_stock_trading/gui_settings.json` 에 저장되며, 메인 화면 콤보 변경 시에도 갱신된다.
+- `AST_KIS_VAULT_KEY` + 볼트가 있으면 기동·프로필 전환 시 자동 채움(`AST_KIS_AUTOLOAD_VAULT=0` 으로 끔). 또는 **암호화 볼트에서 자격증명 불러오기** 버튼.
 
 ## 저장소 공개 여부
 

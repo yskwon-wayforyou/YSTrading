@@ -17,6 +17,10 @@ class ProfileKind(str, Enum):
 _LIVE_REST_HOST = "openapi.koreainvestment.com"
 _PAPER_REST_HOST = "openapivts.koreainvestment.com"
 
+# 기본 REST 베이스 URL (문서·GUI·볼트 예시와 맞춤; 포트는 KIS 안내 최신값에 따름.)
+DEFAULT_KIS_PAPER_BASE_URL_STR = "https://openapivts.koreainvestment.com:29443"
+DEFAULT_KIS_LIVE_BASE_URL_STR = "https://openapi.koreainvestment.com:9443"
+
 
 class KisProfile(BaseModel):
     """Single bundle of endpoints + credentials for one environment."""

@@ -18,12 +18,26 @@ class KisVaultError(KisError):
     """Vault missing key, corrupt payload, or bad JSON."""
 
 
+def deep_merge_vault(dst: dict[str, Any], src: dict[str, Any]) -> None:
+    for k, v in src.items():
+        if isinstance(v, dict) and isinstance(dst.get(k), dict):
+            deep_merge_vault(dst[k], v)  # type: ignore[arg-type]
+        else:
+            dst[k] = v
+
+
+def user_kis_vault_path() -> Path:
+    """Writable user-local vault path (GUI default save location)."""
+
+    return Path.home() / ".auto_stock_trading/kis_vault.enc"
+
+
 def default_vault_candidates() -> list[Path]:
     """Search order when ``AST_KIS_VAULT_PATH`` is unset (see ``resolve_vault_path``)."""
 
     return [
+        user_kis_vault_path(),
         Path.cwd() / "credentials" / "kis_vault.enc",
-        Path.home() / ".auto_stock_trading" / "kis_vault.enc",
     ]
 
 
@@ -71,13 +85,27 @@ def decrypt_vault_bytes(data: bytes) -> dict[str, Any]:
     return out
 
 
+def write_kis_vault(doc: dict[str, Any], path: Path | None = None) -> Path:
+    """Encrypt JSON and write vault file."""
+
+    dest = path if path is not None else user_kis_vault_path()
+    dest = dest.expanduser()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    payload = dict(doc)
+    payload.setdefault("schema", 1)
+    dest.write_bytes(encrypt_vault_plaintext(payload))
+    return dest
+
+
 def load_kis_vault(path: Path | None = None) -> dict[str, Any]:
     if path is not None:
         p = path.expanduser()
     else:
         resolved = resolve_vault_path()
         if resolved is None:
-            raise KisVaultError("no vault file found (set AST_KIS_VAULT_PATH or place credentials/kis_vault.enc)")
+            raise KisVaultError(
+                "no vault file found (set AST_KIS_VAULT_PATH or create ~/.auto_stock_trading/kis_vault.enc via 앱 설정)"
+            )
         p = resolved
     if not p.is_file():
         raise KisVaultError(f"vault not found: {p}")

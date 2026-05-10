@@ -7,6 +7,7 @@
   - `credentials/kis_vault.enc`(또는 `AST_KIS_VAULT_PATH`)에 **AES(Fernet)** 로 암호화된 JSON을 둔다.
   - **복호화 키**는 환경변수 **`AST_KIS_VAULT_KEY` 하나**로만 제공하며 — **커밋·채팅 공유 금지**. 키는 `kis-vault gen-key` 로 재발행 가능(재발행 시 보 볼 전체를 새 키로 다시 `encrypt`).
   - CLI: **`kis-vault`** (`encrypt`, `verify`, `merge-existing`). 운영 절차: [credentials/README.md](../credentials/README.md).
+  - GUI **앱 → 설정…** 에서 모의(`paper`)·실전(`live`) 블록을 분리해 한 번에 볼트에 쓰며, 기본 파일은 `~/.auto_stock_trading/kis_vault.enc` (볼트 탐색 시 사용자 경로가 레포 `credentials/` 보다 우선). 시작 프로필은 `gui_settings.json` 에 평문으로만 저장(키·시크릿 아님).
   - **채팅·메일 등에 노출된 AppKey/AppSecret 은 즉시 증권사 포털에서 폐기·재발급**한다고 가정하고 회전한다.
 
 - MVP 평문 로컬 JSON은 **git 제외** (`vault_plain*.json` 등 패턴 무시 유지).

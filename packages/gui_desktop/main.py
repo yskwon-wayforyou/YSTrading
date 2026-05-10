@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMainWindow,
     QMessageBox,
     QPushButton,
     QTableWidget,
@@ -25,8 +27,14 @@ from PySide6.QtWidgets import (
 from addons.host import AddonContext, AddonHost
 from event_store.sqlite_store import EventStore
 from gui_desktop.async_util import run_blocking
+from gui_desktop.gui_settings import load_gui_settings, save_gui_settings, save_startup_profile_kind
 from kis_core.client import KisHttpClient
-from kis_core.config import KisProfile, ProfileKind
+from kis_core.config import (
+    DEFAULT_KIS_LIVE_BASE_URL_STR,
+    DEFAULT_KIS_PAPER_BASE_URL_STR,
+    KisProfile,
+    ProfileKind,
+)
 from kis_core.domestic.balance import inquire_integrated_balance
 from kis_core.errors import ProfileMismatchError
 from kis_core.errors import ValidationError as KISValidationError
@@ -39,16 +47,25 @@ class UiPrefs:
     data_dir: Path = Path.home() / ".auto_stock_trading"
 
 
-class MainWindow(QWidget):
+class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("KIS Manual Trader (MVP)")
         self._prefs = UiPrefs()
         self._prefs.data_dir.mkdir(parents=True, exist_ok=True)
+        self._gui_settings = load_gui_settings()
         self._store = EventStore(self._prefs.data_dir / "events.sqlite3")
         self._addon_host = AddonHost()
 
-        layout = QVBoxLayout(self)
+        menu = self.menuBar()
+        nav = menu.addMenu("앱")
+        act_settings = QAction("설정…", self)
+        act_settings.triggered.connect(self.open_settings)
+        nav.addAction(act_settings)
+
+        central = QWidget()
+        self.setCentralWidget(central)
+        layout = QVBoxLayout(central)
 
         ar = QHBoxLayout()
         ar.addWidget(QLabel("ML 아티팩트 디렉터리"))
@@ -72,11 +89,15 @@ class MainWindow(QWidget):
         ml_row.addWidget(self.btn_export_events)
         layout.addLayout(ml_row)
 
-        layout.addWidget(QLabel("프로필 / 엔드포인트"))
+        layout.addWidget(QLabel("현재 활성 프로필 (모의투자 / 실전투자) — 재시작 시 유지"))
 
         row = QHBoxLayout()
         self.profile = QComboBox()
         self.profile.addItems([ProfileKind.PAPER.value, ProfileKind.LIVE.value])
+        self.profile.blockSignals(True)
+        startup = self._gui_settings.startup_profile_kind
+        self.profile.setCurrentIndex(1 if startup == ProfileKind.LIVE.value else 0)
+        self.profile.blockSignals(False)
         row.addWidget(self.profile)
 
         row.addWidget(QLabel("REST base URL"))
@@ -155,8 +176,7 @@ class MainWindow(QWidget):
         self.log_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         layout.addWidget(self.log_table)
 
-        self.profile.currentTextChanged.connect(self.refresh_banner)
-        self.profile.currentTextChanged.connect(self._on_profile_maybe_vault)
+        self.profile.currentTextChanged.connect(self._on_profile_combo_changed)
 
         os.environ["AST_ARTIFACT_DIR"] = str(self._artifact_path().expanduser().resolve())
         run_blocking(self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={})))
@@ -164,10 +184,48 @@ class MainWindow(QWidget):
         self.reload_log()
         self._autoload_vault_if_configured()
 
+    def open_settings(self) -> None:
+        from PySide6.QtWidgets import QDialog
+
+        from gui_desktop.settings_dialog import SettingsDialog, dialog_seed_vault_dict
+
+        gs = load_gui_settings()
+        seed_main = None
+        if self.app_key.text().strip() or self.app_secret.text().strip():
+            seed_main = (
+                self.profile.currentText(),
+                {
+                    "app_key": self.app_key.text().strip(),
+                    "app_secret": self.app_secret.text().strip(),
+                    "base_url": self.base_url.text().strip(),
+                },
+            )
+        dlg = SettingsDialog(
+            self,
+            startup_profile_kind=gs.startup_profile_kind,
+            seed_vault_doc=dialog_seed_vault_dict(),
+            seed_from_main=seed_main,
+        )
+        if dlg.exec() != QDialog.DialogCode.Accepted:
+            return
+        self._gui_settings.startup_profile_kind = dlg.startup_profile_kind()
+        save_gui_settings(self._gui_settings)
+        self.profile.blockSignals(True)
+        self.profile.setCurrentIndex(
+            1 if self._gui_settings.startup_profile_kind == ProfileKind.LIVE.value else 0
+        )
+        self.profile.blockSignals(False)
+        save_startup_profile_kind(self.profile.currentText())
+        self.refresh_banner()
+        self._load_vault_into_form(interactive=False)
+
     def on_load_from_vault(self) -> None:
         self._load_vault_into_form(interactive=True)
 
-    def _on_profile_maybe_vault(self, _profile: str) -> None:
+    def _on_profile_combo_changed(self, profile_text: str) -> None:
+        save_startup_profile_kind(profile_text)
+        self._gui_settings.startup_profile_kind = profile_text
+        self.refresh_banner()
         self._autoload_vault_if_configured()
 
     def _autoload_vault_if_configured(self) -> None:
@@ -186,9 +244,9 @@ class MainWindow(QWidget):
                     self,
                     "볼트",
                     "볼트 파일이 없습니다.\n"
-                    "· credentials/kis_vault.enc (프로젝트 루트 기준)\n"
-                    "~/.auto_stock_trading/kis_vault.enc\n"
-                    "· 또는 환경변수 AST_KIS_VAULT_PATH",
+                    "· ~/.auto_stock_trading/kis_vault.enc (앱 설정 저장 시 기본)\n"
+                    "· credentials/kis_vault.enc (레포/공용)\n"
+                    "· 또는 AST_KIS_VAULT_PATH",
                 )
             return
         if not os.environ.get("AST_KIS_VAULT_KEY"):
@@ -305,10 +363,15 @@ class MainWindow(QWidget):
 
     def _build_profile_model(self) -> KisProfile:
         raw = self.base_url.text().strip()
+        kind = ProfileKind(self.profile.currentText())
         if not raw:
-            raw = "https://openapivts.koreainvestment.com:29443"
+            raw = (
+                DEFAULT_KIS_LIVE_BASE_URL_STR
+                if kind == ProfileKind.LIVE
+                else DEFAULT_KIS_PAPER_BASE_URL_STR
+            )
         return KisProfile(
-            kind=ProfileKind(self.profile.currentText()),
+            kind=kind,
             base_url=raw,
             app_key=self.app_key.text().strip() or "_",
             app_secret=self.app_secret.text().strip() or "_",

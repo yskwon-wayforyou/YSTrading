@@ -10,7 +10,7 @@ from pathlib import Path
 
 from cryptography.fernet import Fernet
 
-from kis_core.kis_vault import KisVaultError, encrypt_vault_plaintext, load_kis_vault
+from kis_core.kis_vault import KisVaultError, deep_merge_vault, encrypt_vault_plaintext, load_kis_vault
 
 _REPO = Path(__file__).resolve().parents[2]
 
@@ -18,14 +18,6 @@ _REPO = Path(__file__).resolve().parents[2]
 def cmd_gen_key() -> int:
     print(Fernet.generate_key().decode())
     return 0
-
-
-def _deep_merge(dst: dict, src: dict) -> None:
-    for k, v in src.items():
-        if isinstance(v, dict) and isinstance(dst.get(k), dict):
-            _deep_merge(dst[k], v)  # type: ignore[arg-type]
-        else:
-            dst[k] = v
 
 
 def cmd_encrypt(ns: argparse.Namespace) -> int:
@@ -46,7 +38,7 @@ def cmd_encrypt(ns: argparse.Namespace) -> int:
             old = {}
         if not isinstance(old, dict):
             old = {}
-        _deep_merge(old, payload)
+        deep_merge_vault(old, payload)
         payload = old
 
     payload.setdefault("schema", 1)
