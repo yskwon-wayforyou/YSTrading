@@ -25,6 +25,11 @@ class AccessTokenManager:
         self._http = http
         self._cache: _CachedToken | None = None
 
+    def invalidate_cache(self) -> None:
+        """Drop cached token (e.g. after HTTP 401 on API calls)."""
+
+        self._cache = None
+
     async def get_access_token(self) -> str:
         now = time.time()
         if self._cache and now < self._cache.expires_at - 30:

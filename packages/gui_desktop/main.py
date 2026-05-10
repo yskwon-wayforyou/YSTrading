@@ -25,6 +25,7 @@ from event_store.sqlite_store import EventStore
 from gui_desktop.async_util import run_blocking
 from kis_core.client import KisHttpClient
 from kis_core.config import KisProfile, ProfileKind
+from kis_core.domestic.balance import inquire_integrated_balance
 from kis_core.errors import ProfileMismatchError
 from kis_core.errors import ValidationError as KISValidationError
 from kis_core.services.order import OrderSide, StockOrderIntent
@@ -79,6 +80,20 @@ class MainWindow(QWidget):
         self.btn_ping = QPushButton("연결 테스트 (토큰)")
         self.btn_ping.clicked.connect(self.on_ping_token)
         layout.addWidget(self.btn_ping)
+
+        acc = QHBoxLayout()
+        acc.addWidget(QLabel("CANO(8)"))
+        self.cano = QLineEdit()
+        self.cano.setPlaceholderText("예: 12345678")
+        acc.addWidget(self.cano)
+        acc.addWidget(QLabel("상품코드(2)"))
+        self.acnt_prdt = QLineEdit("01")
+        acc.addWidget(self.acnt_prdt)
+        layout.addLayout(acc)
+
+        self.btn_bal = QPushButton("통합잔고 조회 (스텁 TR/경로)")
+        self.btn_bal.clicked.connect(self.on_balance)
+        layout.addWidget(self.btn_bal)
 
         layout.addWidget(QLabel("수동 주문 (TR-ID·바디 필드명은 증권사 문서 확인)"))
 
@@ -150,6 +165,30 @@ class MainWindow(QWidget):
             QMessageBox.information(self, "토큰", "발급 성공 — 로그는 일부만 저장")
         except Exception as exc:
             QMessageBox.critical(self, "실패", str(exc))
+
+    def on_balance(self) -> None:
+        cano = self.cano.text().strip()
+        prdt = self.acnt_prdt.text().strip()
+        if len(cano) != 8 or not cano.isdigit():
+            QMessageBox.warning(self, "CANO", "8자리 숫자 계좌번호를 입력하세요.")
+            return
+        if len(prdt) != 2 or not prdt.isdigit():
+            QMessageBox.warning(self, "상품코드", "2자리 숫자 상품코드를 입력하세요.")
+            return
+        try:
+            prof = self._build_profile_model()
+            prof.validate_host_alignment(relaxed=False)
+
+            async def doit() -> dict:
+                async with KisHttpClient(prof) as cli:
+                    return await inquire_integrated_balance(cli, cano=cano, acnt_prdt_cd=prdt)
+
+            out = run_blocking(doit())
+            self._audit("balance_ok", {"preview": str(out)[:2000]})
+            QMessageBox.information(self, "잔고", json.dumps(out, ensure_ascii=False)[:1200])
+        except Exception as exc:
+            self._audit("balance_failed", {"error": str(exc)})
+            QMessageBox.critical(self, "잔고 조회", str(exc))
 
     def _audit(self, event_type: str, payload: dict) -> None:
         self._store.append(

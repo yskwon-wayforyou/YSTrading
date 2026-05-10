@@ -63,39 +63,55 @@ class KisHttpClient:
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        token = await self._tokens.get_access_token()
         url_path = path if path.startswith("/") else f"/{path}"
         url = f"{str(self._profile.base_url).rstrip('/')}{url_path}"
-        h = {
-            "authorization": f"Bearer {token}",
-            "appkey": self._profile.app_key,
-            "appsecret": self._profile.app_secret,
-            "tr_id": tr_id,
-            "custtype": "P",
-            "content-type": "application/json; charset=utf-8",
-        }
-        if headers:
-            h.update(headers)
+        resp: httpx.Response | None = None
+        data: dict[str, Any] | None = None
 
-        resp = await self._http.request(method, url, headers=h, json=json_body, params=params)
+        for attempt in range(2):
+            token = await self._tokens.get_access_token()
+            h = {
+                "authorization": f"Bearer {token}",
+                "appkey": self._profile.app_key,
+                "appsecret": self._profile.app_secret,
+                "tr_id": tr_id,
+                "custtype": "P",
+                "content-type": "application/json; charset=utf-8",
+            }
+            if headers:
+                h.update(headers)
 
-        try:
-            data = resp.json()
-        except Exception:
-            raise KisApiError(f"non-JSON body: {resp.text[:800]}", status_code=resp.status_code) from None
+            resp = await self._http.request(method, url, headers=h, json=json_body, params=params)
+
+            if resp.status_code == 401 and attempt == 0:
+                self._tokens.invalidate_cache()
+                continue
+
+            try:
+                parsed = resp.json()
+            except Exception:
+                raise KisApiError(
+                    f"non-JSON body: {resp.text[:800]}",
+                    status_code=resp.status_code,
+                ) from None
+
+            if not isinstance(parsed, dict):
+                raise KisApiError("expected object JSON", status_code=resp.status_code)
+
+            data = parsed
+            break
+
+        assert resp is not None and data is not None
 
         if resp.status_code == 401:
             raise KisApiError("Unauthorized (401)", status_code=401)
 
-        rt_cd = str(data.get("rt_cd")) if isinstance(data, dict) and "rt_cd" in data else None
-        if isinstance(data, dict) and rt_cd and rt_cd not in {"0"}:
+        rt_cd = str(data.get("rt_cd")) if "rt_cd" in data else None
+        if rt_cd and rt_cd not in {"0"}:
             msg = str(data.get("msg1") or data.get("message") or data)
             raise KisApiError(msg, status_code=resp.status_code, rt_cd=rt_cd)
 
         if resp.status_code >= 400:
             raise KisApiError(f"HTTP {resp.status_code}: {data}", status_code=resp.status_code)
-
-        if not isinstance(data, dict):
-            raise KisApiError("expected object JSON", status_code=resp.status_code)
 
         return data
