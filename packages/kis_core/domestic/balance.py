@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from kis_core.client import KisHttpClient
 from kis_core.config import ProfileKind
+from kis_core.domestic import tr_registry as tr_reg
 
-INTEGRATED_BALANCE_PATH = "/uapi/domestic-stock/v1/trading/inquire-balance"
+INTEGRATED_BALANCE_PATH = tr_reg.INQUIRE_INTEGRATED_BALANCE_PATH
 
 
 def balance_tr_id(kind: ProfileKind) -> str:
     """잔고(주식통합) 조회 TR — 포털의 모의/실 표와 맞출 것."""
-    return "VTTC8434R" if kind == ProfileKind.PAPER else "TTTC8434R"
+    return tr_reg.tr_inquire_integrated_balance(kind)
 
 
 async def inquire_integrated_balance(

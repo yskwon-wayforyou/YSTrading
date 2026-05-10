@@ -13,17 +13,37 @@ from kis_core.config import ProfileKind
 class GuiPersistentSettings:
     """지속 저장 스키마."""
 
-    schema: int = 2
+    schema: int = 3
     startup_profile_kind: str = ProfileKind.PAPER.value
     # 잔고 조회 편의 (선택): KIS 증권 계좌 CANO·상품코드
     account_cano: str = ""
     account_acnt_prdt_cd: str = "01"
+    # HTS UI (schema ≥ 3 권장)
+    hts_use_tabbed_shell: bool = True
+    hts_chart_show_ma: bool = False
+    hts_chart_ma_period: int = 20
+    hts_ws_show_env_banner: bool = True
+    hts_quote_auto_refresh_sec: int = 0  # 0이면 미사용
 
 
 def gui_settings_path() -> Path:
     root = Path.home() / ".auto_stock_trading"
     root.mkdir(parents=True, exist_ok=True)
     return root / "gui_settings.json"
+
+
+def _as_bool(v: object, default: bool) -> bool:
+    if isinstance(v, bool):
+        return v
+    return default
+
+
+def _as_int(v: object, default: int, *, lo: int, hi: int) -> int:
+    try:
+        n = int(v)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return default
+    return max(lo, min(hi, n))
 
 
 def load_gui_settings() -> GuiPersistentSettings:
@@ -50,15 +70,20 @@ def load_gui_settings() -> GuiPersistentSettings:
     if not prdt:
         prdt = "01"
     return GuiPersistentSettings(
-        schema=max(sch, 2),
+        schema=max(sch, 3),
         startup_profile_kind=startup,
         account_cano=cano,
         account_acnt_prdt_cd=prdt,
+        hts_use_tabbed_shell=_as_bool(raw.get("hts_use_tabbed_shell"), True),
+        hts_chart_show_ma=_as_bool(raw.get("hts_chart_show_ma"), False),
+        hts_chart_ma_period=_as_int(raw.get("hts_chart_ma_period"), 20, lo=2, hi=240),
+        hts_ws_show_env_banner=_as_bool(raw.get("hts_ws_show_env_banner"), True),
+        hts_quote_auto_refresh_sec=_as_int(raw.get("hts_quote_auto_refresh_sec"), 0, lo=0, hi=3600),
     )
 
 
 def save_gui_settings(gs: GuiPersistentSettings) -> None:
-    gs.schema = max(gs.schema, 2)
+    gs.schema = max(gs.schema, 3)
     p = gui_settings_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(asdict(gs), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

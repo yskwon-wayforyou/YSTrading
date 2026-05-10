@@ -18,5 +18,6 @@ stock-gui
 | 아키텍처 | [doc/02-architecture.md](doc/02-architecture.md) |
 | KIS 연동 | [doc/03-kis-integration.md](doc/03-kis-integration.md) |
 | 보안·UAT | [doc/07-security-and-uat.md](doc/07-security-and-uat.md) |
+| HTS UI·기능 설계 | [doc/11-hts-ui-and-features-ko.md](doc/11-hts-ui-and-features-ko.md) |
 
 자격증명·볼트: [credentials/README.md](credentials/README.md) · 명령 `kis-vault`.

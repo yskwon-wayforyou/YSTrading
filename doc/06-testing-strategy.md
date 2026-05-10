@@ -51,7 +51,13 @@
 
 - 모의에서 수행한 시나리오(조회→주문→확정)를 실계좌 UAT 에서 동일 순서로 반복한다.
 
-## 4. 데스크톱 프리즈(PyInstaller) 회귀
+## 4. GUI 회귀 보조 (헤드리스·respx)
+
+- `tests/gui/conftest.py`: `run_blocking` 호출을 **스레드에서 `asyncio.run`** 하도록 바꿔, **PySide6 메인 스레드 + respx** 조합에서 간헐 교착을 피한다.
+- **`AST_GUI_TABBED=0`** (테스트 autouse): 기본 회귀는 **탭 없이 Quick 패널만** 띄워 `qtbot.mouseClick` 신뢰도를 유지한다. 시세 탭 시나리오는 `main_window_tabs` 픽스처로 **탭형**을 켠다.
+- **전체 HTS UI·메뉴·Tier 매핑**: [11-hts-ui-and-features-ko.md](11-hts-ui-and-features-ko.md).
+
+## 5. 데스크톱 프리즈(PyInstaller) 회귀
 
 - **목적**: 패키징 누락 모듈으로 인한 즉시 종료 방지.
 - **범위**: CI `desktop-artifacts` 잡 또는 릴리스 직전 로컬에서 `python scripts/build_desktop_bundle.py` 성공 여부.

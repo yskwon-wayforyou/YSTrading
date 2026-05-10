@@ -33,6 +33,7 @@
 - Addon Host: 추론/정책 모듈이 **제안 주문**만 할 수 있고, 실행은 RiskGuard·사용자 정책 통과 후.
 - 이벤트 스토어 Tier3 연동 ([04](04-data-and-ml.md)).
 - 오프라인 학습 파이프라인 ([04](04-data-and-ml.md), [08](08-opensource-and-data-sources.md)).
+- **HTS급 수동 매매 UI**(탭·시세·차트·설정·TR 중앙 레지스트리) 설계·연동 경계: **[11-hts-ui-and-features-ko.md](11-hts-ui-and-features-ko.md)** · 테스트는 [06-testing-strategy.md](06-testing-strategy.md) §4.
 
 ## 4. 비기능 요구사항
 
