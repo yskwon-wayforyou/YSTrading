@@ -1,0 +1,30 @@
+# 05 — 운영·CI/CD·MLOps
+
+## 1. GitHub Actions (필수 잡)
+
+- **lint**: `ruff check`, `ruff format --check`
+- **test**: `pytest` (unit, contract, integration mock만; **실계좌 호출 금지**)
+- 트리거: `push`/`pull_request` — `main` (및 설정 브랜치)
+
+ML 무거운 의존성 잡은 **별 workflow** 또는 `workflow_dispatch` 로 분리 가능.
+
+## 2. 시크릿 정책
+
+- 저장소 시크릿: **모의투자용만** 허용 (nightly 스모크 시). 실계좌 키는 **절대 GitHub에 두지 않음**.
+- 로컬: `.env` 는 gitignore, `.env.example` 에 키 이름만 기재.
+
+## 3. Python·의존성
+
+- 앱 본체: 루트 `pyproject.toml` + `[project.optional-dependencies] ml = [...]`
+- ML 재현성: `requirements-ml.in` → `requirements-ml.lock` ([08](08-opensource-and-data-sources.md))
+- (선택) `scripts/check_ml_lock_matches_doc.py`: lock 해시와 doc/08 표 동기 검증 — 구현 backlog.
+
+## 4. 아티팩트
+
+- 릴리즈: PyInstaller 등은 태그 기반 워크플로로 후속 추가.
+- 모델: Git LFS 또는 Release asset; 실험 메타는 MLflow 또는 JSON 로그.
+
+## 5. 분기별 작업
+
+- `requirements-ml.lock` 재생성
+- [doc/08-opensource-and-data-sources.md](08-opensource-and-data-sources.md) 직접 의존성 표 갱신·라이선스 diff 검토

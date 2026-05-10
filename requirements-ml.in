@@ -1,0 +1,8 @@
+# Pin with: pip-compile requirements-ml.in -o requirements-ml.lock
+# Optional heavy stacks (uncomment when adopting):
+# finrl
+# pyqlib
+
+pykrx>=1.0.40
+pandas>=2.0
+numpy>=1.26
