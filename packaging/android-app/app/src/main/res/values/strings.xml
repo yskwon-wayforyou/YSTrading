@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auto Stock Trader</string>
+    <string name="shell_subtitle">안드로이드 빌드는 데스크톱 MVP를 대체하는 클라이언트 셸입니다. KIS API 호출·주문은 다음 단계에서 Kotlin/REST 레이어로 연동할 수 있습니다.</string>
+    <string name="repo_link">저장소: github.com · auto_stock_trading</string>
+</resources>

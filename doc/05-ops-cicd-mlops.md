@@ -34,6 +34,7 @@ Windows **실행 파일 + 설치 프로그램**(Inno Setup), macOS **`.app`/ZIP�
 |----------|------|
 | `ci.yml` | lint/test/ML 스모크 |
 | `desktop-artifacts.yml` | 태그 `v*.*.*` 또는 `workflow_dispatch` 시 Win/mac PyInstaller 번들 및 아카이브 |
+| `android-apk.yml` | 태그 또는 `workflow_dispatch` 시 Gradle Debug APK → `AutoStockTrader-android-debug.apk.zip` 아티팩트 |
 | 릴리스 커맨드 | [.cursor/commands/release.md](../.cursor/commands/release.md) — GitHub Release 본문 + (선택) 바이너리 첨부 |
 
 로컬 스모크: `pip install -e ".[freeze,gui]"` 후 `python scripts/build_desktop_bundle.py`.

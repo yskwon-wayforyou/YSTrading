@@ -8,6 +8,11 @@ credentials/kis_vault.enc
 **/vault_plain.local.json
 **/patch_live_only.local.json
 
+# Android (Gradle 로컬)
+packaging/android-app/.gradle/
+packaging/android-app/**/build/
+packaging/android-app/local.properties
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

@@ -57,7 +57,9 @@ description: 빌드·회귀 테스트·(/push 포함) 원격 반영 후 릴리�
 - **비밀·토큰·URL 내 시크릿**은 채팅과 로그에 남기지 않는다.
 - 선택: `dist/*`(Python 패키지) 업로드가 필요하면 같은 명령에 `dist/*.tar.gz dist/*.whl` 등 패턴 추가(파일 존재할 때만).
 - **데스크톱 실행 파일 패키지**는 같은 태그 푸시로 **`.github/workflows/desktop-artifacts.yml`** 가 Win/mac 아티팩트를 Actions에 올린다. 마무리 응답에 해당 워크플로 실행 페이지를 함께 안내한다(사용자가 ZIP/DMG/선택 시 Setup.exe를 내려받을 수 있게).
+- **`android-apk.yml`** 같은 태그로 **Android Debug APK**(zip)·아티팩트 업로드를 트리거한다. 기능은 레포 안내 문서 참고.[09-distribution-deliverables.md](../../doc/09-distribution-deliverables.md)
+- 외발 **이메일(SMTP)·수신처로 첨부 자동 발송은 하지 않는다**(자격증명·스팸·정책). 사용자가 아티팩트를 받은 뒤 `scripts/send_android_zip_via_mail_guide.sh` 를 참고해 로컬 메일 클라이언트로 전송한다.
 
 ## 7. 마무리 (한국어 짧게)
 
-- 적용 버전 태그, GitHub Release URL, `desktop-artifacts` 워크플로 결과(있다면), 로컬 `make release-check`·`build-dist` 성공 여부를 요약한다.
+- 적용 버전 태그, GitHub Release URL, `desktop-artifacts`·`android-apk` 워크플로 결과(있다면), 로컬 `make release-check`·`build-dist` 성공 여부를 요약한다.
