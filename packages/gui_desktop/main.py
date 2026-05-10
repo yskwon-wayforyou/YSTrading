@@ -7,11 +7,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, QGuiApplication
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -22,6 +24,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -45,6 +48,13 @@ from kis_core.config import (
 from kis_core.domestic.balance import inquire_integrated_balance
 from kis_core.errors import ProfileMismatchError
 from kis_core.errors import ValidationError as KISValidationError
+from kis_core.kis_vault import (
+    KisVaultError,
+    deep_merge_vault,
+    load_kis_vault,
+    user_kis_vault_path,
+    write_kis_vault,
+)
 from kis_core.services.order import OrderSide, StockOrderIntent
 from kis_core.services.orders import OrderService
 
@@ -138,10 +148,24 @@ class MainWindow(QMainWindow):
         form_l.addRow(QLabel("App Secret"), self.live_app_secret)
         layout.addWidget(grp_l)
 
+        self._vault_path_label = QLabel()
+        self._vault_path_label.setWordWrap(True)
+        layout.addWidget(self._vault_path_label)
+
         vault_row = QHBoxLayout()
-        self.btn_vault_load = QPushButton("암호화 볼트에서 자격증명 불러오기")
-        self.btn_vault_load.clicked.connect(self.on_load_from_vault)
-        vault_row.addWidget(self.btn_vault_load)
+        self.btn_fernet_key = QPushButton("암호화 보안키 생성·PC에 저장")
+        self.btn_fernet_key.setToolTip(
+            "Fernet 키를 만들고 ~/.auto_stock_trading/.env 의 AST_KIS_VAULT_KEY 로 저장합니다.",
+        )
+        self.btn_fernet_key.clicked.connect(self.on_generate_fernet_key)
+        vault_row.addWidget(self.btn_fernet_key)
+        self.btn_vault_save = QPushButton("입력한 자격증명을 암호화 볼트에 저장·반영")
+        self.btn_vault_save.setToolTip(
+            "모의·실전 키를 ~/.auto_stock_trading/kis_vault.enc 에 암호화 저장하고 폼에 다시 읽습니다.",
+        )
+        self.btn_vault_save.clicked.connect(self.on_save_credentials_to_encrypted_vault)
+        vault_row.addWidget(self.btn_vault_save)
+        vault_row.addStretch(1)
         layout.addLayout(vault_row)
 
         self._banner = QLabel()
@@ -205,6 +229,7 @@ class MainWindow(QMainWindow):
         run_blocking(self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={})))
         self.refresh_banner()
         self.reload_log()
+        self._refresh_vault_path_hint()
         self._autoload_vault_if_configured()
 
     def open_settings(self) -> None:
@@ -229,10 +254,114 @@ class MainWindow(QMainWindow):
         self.profile.blockSignals(False)
         save_startup_profile_kind(self.profile.currentText())
         self.refresh_banner()
-        self._load_vault_into_form(interactive=False)
+        self._load_vault_into_form()
+        self._refresh_vault_path_hint()
 
-    def on_load_from_vault(self) -> None:
-        self._load_vault_into_form(interactive=True)
+    def _refresh_vault_path_hint(self) -> None:
+        u = user_kis_vault_path()
+        state = "파일 있음" if u.is_file() else "아직 없음"
+        if os.environ.get("AST_KIS_VAULT_KEY", "").strip():
+            key_ok = "보안키 로드됨"
+        else:
+            key_ok = "보안키 없음(AST_KIS_VAULT_KEY)"
+        self._vault_path_label.setText(f"암호화 볼트: {u} · {state} · {key_ok}")
+
+    def on_generate_fernet_key(self) -> None:
+        from cryptography.fernet import Fernet
+
+        from gui_desktop.user_dotenv_utils import upsert_flat_dotenv
+
+        raw = Fernet.generate_key().decode("ascii")
+        d = QDialog(self)
+        d.setWindowTitle("암호화 보안키 (Fernet)")
+        lay = QVBoxLayout(d)
+        lay.addWidget(
+            QLabel(
+                "이 키는 복구 불가입니다. 비밀번호 관리자에 백업하세요.\n"
+                "「확인」을 누르면 현재 앱에 적용하고 ~/.auto_stock_trading/.env 에 저장합니다.",
+            ),
+        )
+        te = QTextEdit(raw)
+        te.setReadOnly(True)
+        te.setMinimumWidth(520)
+        te.setMaximumHeight(120)
+        lay.addWidget(te)
+        row = QHBoxLayout()
+        btn_copy = QPushButton("클립보드에 복사")
+
+        def _copy() -> None:
+            QGuiApplication.clipboard().setText(raw)
+
+        btn_copy.clicked.connect(_copy)
+        row.addWidget(btn_copy)
+        row.addStretch(1)
+        lay.addLayout(row)
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        bb.accepted.connect(d.accept)
+        bb.rejected.connect(d.reject)
+        lay.addWidget(bb)
+        if d.exec() != QDialog.DialogCode.Accepted:
+            return
+        os.environ["AST_KIS_VAULT_KEY"] = raw
+        dest = Path.home() / ".auto_stock_trading" / ".env"
+        try:
+            upsert_flat_dotenv(dest, {"AST_KIS_VAULT_KEY": raw})
+        except OSError as exc:
+            QMessageBox.critical(self, "저장", f".env 쓰기 실패: {exc}")
+            return
+        self._refresh_vault_path_hint()
+        QMessageBox.information(
+            self,
+            "보안키",
+            f"AST_KIS_VAULT_KEY 를 적용했습니다.\n저장 위치: {dest}",
+        )
+
+    def on_save_credentials_to_encrypted_vault(self) -> None:
+        if not os.environ.get("AST_KIS_VAULT_KEY", "").strip():
+            QMessageBox.warning(
+                self,
+                "볼트",
+                "먼저 「암호화 보안키 생성·PC에 저장」으로 Fernet 키를 만드세요.",
+            )
+            return
+        pu = self.paper_base_url.text().strip() or DEFAULT_KIS_PAPER_BASE_URL_STR
+        lu = self.live_base_url.text().strip() or DEFAULT_KIS_LIVE_BASE_URL_STR
+        pk = self.paper_app_key.text().strip()
+        ps = self.paper_app_secret.text().strip()
+        lk = self.live_app_key.text().strip()
+        ls = self.live_app_secret.text().strip()
+        if not pk or not ps or not lk or not ls:
+            QMessageBox.warning(
+                self,
+                "입력",
+                "모의·실전 각각 App Key / App Secret 을 모두 입력하세요.",
+            )
+            return
+        paper_block = {"app_key": pk, "app_secret": ps, "base_url": pu}
+        live_block = {"app_key": lk, "app_secret": ls, "base_url": lu}
+        uvp = user_kis_vault_path()
+        try:
+            merged: dict = {
+                "schema": 1,
+                ProfileKind.PAPER.value: dict(paper_block),
+                ProfileKind.LIVE.value: dict(live_block),
+            }
+            if uvp.is_file():
+                old = load_kis_vault(uvp)
+                if isinstance(old, dict):
+                    deep_merge_vault(old, merged)
+                    merged = old
+                    merged.setdefault("schema", 1)
+            merged[ProfileKind.PAPER.value] = dict(paper_block)
+            merged[ProfileKind.LIVE.value] = dict(live_block)
+            write_kis_vault(merged, uvp)
+        except KisVaultError as exc:
+            QMessageBox.critical(self, "볼트", str(exc))
+            return
+        self._load_vault_into_form(path=uvp)
+        self._refresh_vault_path_hint()
+        self._audit("vault_saved", {"path": str(uvp.resolve())})
+        QMessageBox.information(self, "볼트", f"암호화 저장 후 폼에 반영했습니다.\n{uvp}")
 
     def _on_profile_combo_changed(self, profile_text: str) -> None:
         save_startup_profile_kind(profile_text)
@@ -264,33 +393,21 @@ class MainWindow(QMainWindow):
         flag = os.environ.get("AST_KIS_AUTOLOAD_VAULT", "1").strip().lower()
         if flag in ("0", "false", "no", "off"):
             return
-        self._load_vault_into_form(interactive=False)
+        self._load_vault_into_form()
+        self._refresh_vault_path_hint()
 
-    def _load_vault_into_form(self, *, interactive: bool) -> None:
-        from kis_core.kis_vault import KisVaultError, load_kis_vault, profile_credentials, resolve_vault_path
+    def _load_vault_into_form(self, *, path: Path | None = None) -> None:
+        from kis_core.kis_vault import profile_credentials, resolve_vault_path
 
-        path = resolve_vault_path()
-        if path is None:
-            if interactive:
-                QMessageBox.information(
-                    self,
-                    "볼트",
-                    "볼트 파일이 없습니다.\n"
-                    "· ~/.auto_stock_trading/kis_vault.enc (앱 설정 저장 시 기본)\n"
-                    "· credentials/kis_vault.enc (레포/공용)\n"
-                    "· 또는 AST_KIS_VAULT_PATH",
-                )
+        p = path
+        if p is None:
+            p = resolve_vault_path()
+        if p is None or not p.is_file():
             return
-        if not os.environ.get("AST_KIS_VAULT_KEY"):
-            if interactive:
-                QMessageBox.warning(
-                    self,
-                    "볼트",
-                    "AST_KIS_VAULT_KEY 가 설정되어 있어야 합니다.",
-                )
+        if not os.environ.get("AST_KIS_VAULT_KEY", "").strip():
             return
         try:
-            vault = load_kis_vault(path)
+            vault = load_kis_vault(p)
             for kind in (ProfileKind.PAPER.value, ProfileKind.LIVE.value):
                 cred = profile_credentials(vault, kind=kind)
                 url_e, key_e, sec_e = self._credential_block(kind)
@@ -299,12 +416,10 @@ class MainWindow(QMainWindow):
                 bu = cred.get("base_url")
                 if isinstance(bu, str) and bu.strip():
                     url_e.setText(bu.strip())
-            if interactive:
-                self._audit("vault_loaded", {"path": str(path), "profiles": "paper+live"})
-                QMessageBox.information(self, "볼트", "모의·실전 키를 모두 불러왔습니다.")
+                else:
+                    url_e.clear()
         except KisVaultError as exc:
-            if interactive:
-                QMessageBox.critical(self, "볼트", str(exc))
+            QMessageBox.warning(self, "볼트 불러오기", str(exc))
 
     def _artifact_path(self) -> Path:
         raw = self.artifact_dir.text().strip()
