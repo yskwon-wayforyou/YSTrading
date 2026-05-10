@@ -1,0 +1,227 @@
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from addons.host import AddonContext, AddonHost
+from event_store.sqlite_store import EventStore
+from gui_desktop.async_util import run_blocking
+from kis_core.client import KisHttpClient
+from kis_core.config import KisProfile, ProfileKind
+from kis_core.errors import ProfileMismatchError
+from kis_core.errors import ValidationError as KISValidationError
+from kis_core.services.order import OrderSide, StockOrderIntent
+from kis_core.services.orders import OrderService
+
+
+@dataclass
+class UiPrefs:
+    data_dir: Path = Path.home() / ".auto_stock_trading"
+
+
+class MainWindow(QWidget):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("KIS Manual Trader (MVP)")
+        self._prefs = UiPrefs()
+        self._prefs.data_dir.mkdir(parents=True, exist_ok=True)
+        self._store = EventStore(self._prefs.data_dir / "events.sqlite3")
+        self._addon_host = AddonHost()
+
+        layout = QVBoxLayout(self)
+
+        layout.addWidget(QLabel("프로필 / 엔드포인트"))
+
+        row = QHBoxLayout()
+        self.profile = QComboBox()
+        self.profile.addItems([ProfileKind.PAPER.value, ProfileKind.LIVE.value])
+        row.addWidget(self.profile)
+
+        row.addWidget(QLabel("REST base URL"))
+        self.base_url = QLineEdit()
+        self.base_url.setPlaceholderText("https://openapivts.koreainvestment.com:29443")
+        row.addWidget(self.base_url)
+        layout.addLayout(row)
+
+        row2 = QHBoxLayout()
+        row2.addWidget(QLabel("AppKey"))
+        self.app_key = QLineEdit()
+        self.app_key.setEchoMode(QLineEdit.EchoMode.Password)
+        row2.addWidget(self.app_key)
+
+        row2.addWidget(QLabel("AppSecret"))
+        self.app_secret = QLineEdit()
+        self.app_secret.setEchoMode(QLineEdit.EchoMode.Password)
+        row2.addWidget(self.app_secret)
+        layout.addLayout(row2)
+
+        self._banner = QLabel()
+        self._banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self._banner)
+
+        self.btn_ping = QPushButton("연결 테스트 (토큰)")
+        self.btn_ping.clicked.connect(self.on_ping_token)
+        layout.addWidget(self.btn_ping)
+
+        layout.addWidget(QLabel("수동 주문 (TR-ID·바디 필드명은 증권사 문서 확인)"))
+
+        oh = QHBoxLayout()
+        self.sym = QLineEdit("005930")
+        oh.addWidget(QLabel("종목코드"))
+        oh.addWidget(self.sym)
+        self.qty = QLineEdit("1")
+        oh.addWidget(QLabel("수량"))
+        oh.addWidget(self.qty)
+        self.px = QLineEdit("70000")
+        oh.addWidget(QLabel("가격"))
+        oh.addWidget(self.px)
+        layout.addLayout(oh)
+
+        ob = QHBoxLayout()
+        self.btn_buy = QPushButton("매수")
+        self.btn_sell = QPushButton("매도")
+        self.btn_buy.clicked.connect(lambda: self.on_order(OrderSide.BUY))
+        self.btn_sell.clicked.connect(lambda: self.on_order(OrderSide.SELL))
+        ob.addWidget(self.btn_buy)
+        ob.addWidget(self.btn_sell)
+        layout.addLayout(ob)
+
+        layout.addWidget(QLabel("감사 로그"))
+        self.log_table = QTableWidget(0, 4)
+        self.log_table.setHorizontalHeaderLabels(["시각", "프로필", "종류", "요약"])
+        self.log_table.horizontalHeader().setStretchLastSection(True)
+        self.log_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        layout.addWidget(self.log_table)
+
+        self.profile.currentTextChanged.connect(self.refresh_banner)
+
+        run_blocking(self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={})))
+        self.refresh_banner()
+        self.reload_log()
+
+    def refresh_banner(self) -> None:
+        if self.profile.currentText() == ProfileKind.LIVE.value:
+            self._banner.setStyleSheet("background:#5c1a1a;color:white;padding:10px;font-weight:bold;")
+            self._banner.setText("실계좌 — 주문은 직전에 HTS 등으로 교차 검증할 것.")
+        else:
+            self._banner.setStyleSheet("background:#163b5c;color:white;padding:10px;font-weight:bold;")
+            self._banner.setText("모의투자")
+
+    def _build_profile_model(self) -> KisProfile:
+        raw = self.base_url.text().strip()
+        if not raw:
+            raw = "https://openapivts.koreainvestment.com:29443"
+        return KisProfile(
+            kind=ProfileKind(self.profile.currentText()),
+            base_url=raw,
+            app_key=self.app_key.text().strip() or "_",
+            app_secret=self.app_secret.text().strip() or "_",
+        )
+
+    def on_ping_token(self) -> None:
+        try:
+            prof = self._build_profile_model()
+            prof.validate_host_alignment(relaxed=False)
+
+            async def ping() -> str:
+                async with KisHttpClient(prof) as cli:
+                    return await cli._tokens.get_access_token()
+
+            tok = run_blocking(ping())
+            masked = tok[:6] + "…" if len(tok) > 6 else "…"
+            self._audit("connection_ok", {"token_preview": masked})
+            QMessageBox.information(self, "토큰", "발급 성공 — 로그는 일부만 저장")
+        except Exception as exc:
+            QMessageBox.critical(self, "실패", str(exc))
+
+    def _audit(self, event_type: str, payload: dict) -> None:
+        self._store.append(
+            profile=self.profile.currentText(),
+            event_type=event_type,
+            payload=payload,
+        )
+        self.reload_log()
+
+    def reload_log(self) -> None:
+        rows = self._store.recent(80)
+        self.log_table.setRowCount(len(rows))
+        for r, ev in enumerate(rows):
+            self.log_table.setItem(r, 0, QTableWidgetItem(ev.ts_utc))
+            self.log_table.setItem(r, 1, QTableWidgetItem(ev.profile))
+            self.log_table.setItem(r, 2, QTableWidgetItem(ev.event_type))
+            self.log_table.setItem(r, 3, QTableWidgetItem(json.dumps(ev.payload, ensure_ascii=False)[:800]))
+
+    def on_order(self, side: OrderSide) -> None:
+        try:
+            prof = self._build_profile_model()
+            prof.validate_host_alignment(relaxed=False)
+            intent = StockOrderIntent(
+                symbol=self.sym.text().strip(),
+                quantity=int(self.qty.text().strip()),
+                limit_price=int(self.px.text().strip()),
+            )
+        except (ProfileMismatchError, KISValidationError, ValueError) as exc:
+            QMessageBox.warning(self, "파라미터", str(exc))
+            return
+
+        if prof.kind == ProfileKind.LIVE:
+            confirm = QMessageBox.question(
+                self,
+                "실계좌",
+                f"{side.value.upper()} 주문 실행 — 증권 시스템에 전송됩니다. 계속할까요?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            )
+            if confirm != QMessageBox.StandardButton.Yes:
+                return
+
+        async def doit() -> dict:
+            async with KisHttpClient(prof) as cli:
+                svc = OrderService(client=cli)
+                if prof.kind == ProfileKind.PAPER:
+                    tr_buy, tr_sell = "VTTC0802U", "VTTC0801U"
+                else:
+                    tr_buy, tr_sell = "TTTC0802U", "TTTC0801U"
+
+                async def live_ok(_intent: StockOrderIntent, _s: OrderSide) -> bool:
+                    return True
+
+                return await svc.place_cash_limit(
+                    intent,
+                    side,
+                    tr_buy=tr_buy,
+                    tr_sell=tr_sell,
+                    live_confirm=live_ok if prof.kind == ProfileKind.LIVE else None,
+                )
+
+        try:
+            reply = run_blocking(doit())
+            self._audit("order_response", {"path": "/uapi/domestic-stock/v1/trading/order-cash", "body": reply})
+            QMessageBox.information(self, "응답", json.dumps(reply, ensure_ascii=False)[:600])
+        except Exception as exc:
+            self._audit("order_failed", {"error": str(exc)})
+            QMessageBox.critical(self, "주문 오류", str(exc))
+
+
+def main() -> None:
+    app = QApplication([])
+    mw = MainWindow()
+    mw.resize(900, 600)
+    mw.show()
+    raise SystemExit(app.exec())

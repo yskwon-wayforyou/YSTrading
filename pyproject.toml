@@ -29,9 +29,13 @@ dev = [
   "ruff>=0.8",
 ]
 
+[project.scripts]
+stock-gui = "gui_desktop.main:main"
+
 [tool.setuptools]
 packages = [
   "kis_core",
+  "gui_desktop",
   "event_store",
   "data_ingestion",
   "ml_pipeline",
@@ -40,6 +44,7 @@ packages = [
 
 [tool.setuptools.package-dir]
 kis_core = "packages/kis_core"
+gui_desktop = "packages/gui_desktop"
 event_store = "packages/event_store"
 data_ingestion = "packages/data_ingestion"
 ml_pipeline = "packages/ml_pipeline"
