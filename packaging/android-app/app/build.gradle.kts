@@ -9,7 +9,7 @@ plugins {
 val repoRoot = file("$projectDir/../../../")
 
 tasks.register<Delete>("cleanSyncedPython") {
-    listOf("kis_core", "event_store", "addons", "ast_mobile").forEach {
+    listOf("kis_core", "event_store", "addons", "ast_mobile", "gui_desktop").forEach {
         delete(file("$projectDir/src/main/python/$it"))
     }
 }
@@ -29,6 +29,7 @@ tasks.register<Copy>("syncPythonPackages") {
     pkg("event_store")
     pkg("addons")
     pkg("ast_mobile")
+    pkg("gui_desktop")
 }
 
 tasks.named("preBuild") {
@@ -46,8 +47,8 @@ android {
         applicationId = "org.autostocktrading.shell"
         minSdk = 26
         targetSdk = 34
-        versionCode = 111
-        versionName = (project.findProperty("versionName") as String?) ?: "0.1.11"
+        versionCode = 112
+        versionName = (project.findProperty("versionName") as String?) ?: "0.1.12"
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
@@ -77,6 +78,8 @@ chaquopy {
     defaultConfig {
         version = "3.12"
         pip {
+            install("anyio<4.12")
+            install("pycparser<3")
             install("httpx>=0.27")
             install("cryptography>=42")
             install("eval-type-backport>=0.2.2")

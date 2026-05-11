@@ -18,6 +18,15 @@ from ast_mobile.mobile_settings import (
     save_startup_profile_kind,
 )
 from event_store.sqlite_store import EventStore
+from gui_desktop.dart_client import (
+    ensure_corp_codes,
+    fetch_disclosures,
+    find_corp_by_stock_code,
+    resolve_dart_api_key,
+)
+from gui_desktop.news_client import fetch_stock_news
+from gui_desktop.symbol_master import search_symbols
+from gui_desktop.symbol_resolve import resolve_domestic_symbol_user_input, symbol_display_label
 from kis_core.client import KisHttpClient
 from kis_core.config import (
     DEFAULT_KIS_LIVE_BASE_URL_STR,
@@ -263,6 +272,12 @@ def ensure_server_running() -> None:
                         self._handle_balance()
                     elif u.path == "/api/quote":
                         self._handle_quote(body)
+                    elif u.path == "/api/symbols":
+                        self._handle_symbols(body)
+                    elif u.path == "/api/news":
+                        self._handle_news(body)
+                    elif u.path == "/api/dart":
+                        self._handle_dart(body)
                     elif u.path == "/api/order":
                         self._handle_order(body)
                     elif u.path == "/api/ccld":
@@ -369,9 +384,13 @@ def ensure_server_running() -> None:
                 self._send_json({"ok": True, "raw": out, "summary": {"kpis": kpis, "holdings": holdings}})
 
             def _handle_quote(self, body: dict[str, Any]) -> None:
-                sym = str(body.get("symbol", "")).strip()
+                raw = str(body.get("symbol", "")).strip()
+                sym, err = resolve_domestic_symbol_user_input(raw)
                 if not sym:
-                    self._send_json({"ok": False, "error": "symbol 필요"}, HTTPStatus.BAD_REQUEST)
+                    self._send_json(
+                        {"ok": False, "error": err or "종목명 또는 6자리 종목코드를 입력하세요."},
+                        HTTPStatus.BAD_REQUEST,
+                    )
                     return
                 prof = _build_profile_model()
                 prof.validate_host_alignment(relaxed=False)
@@ -384,7 +403,94 @@ def ensure_server_running() -> None:
                 with _state_lock:
                     pk = _state["profile_kind"]
                 _audit(pk, "quote_ok", {"symbol": sym})
-                self._send_json({"ok": True, "data": out})
+                self._send_json({"ok": True, "symbol": sym, "label": symbol_display_label(sym), "data": out})
+
+            def _handle_symbols(self, body: dict[str, Any]) -> None:
+                query = str(body.get("query", "")).strip()
+                hits = search_symbols(query, limit=20)
+                self._send_json(
+                    {
+                        "ok": True,
+                        "symbols": [
+                            {
+                                "code": h.code,
+                                "name": h.name,
+                                "label": h.label(),
+                                "source": h.source,
+                                "corp_code": h.corp_code,
+                            }
+                            for h in hits
+                        ],
+                    },
+                )
+
+            def _handle_news(self, body: dict[str, Any]) -> None:
+                raw = str(body.get("symbol", "")).strip()
+                code, err = resolve_domestic_symbol_user_input(raw)
+                if not code:
+                    self._send_json({"ok": False, "error": err or "종목을 확인하세요."}, HTTPStatus.BAD_REQUEST)
+                    return
+                rows = fetch_stock_news(symbol_display_label(code))
+                with _state_lock:
+                    pk = _state["profile_kind"]
+                _audit(pk, "news_lookup_ok", {"symbol": code, "count": len(rows)})
+                self._send_json(
+                    {
+                        "ok": True,
+                        "symbol": code,
+                        "label": symbol_display_label(code),
+                        "news": [
+                            {"title": x.title, "source": x.source, "published": x.published, "url": x.url}
+                            for x in rows
+                        ],
+                    },
+                )
+
+            def _handle_dart(self, body: dict[str, Any]) -> None:
+                key = str(body.get("dart_api_key", "")).strip()
+                if key:
+                    os.environ["DART_CRTFC_KEY"] = key
+                if not resolve_dart_api_key():
+                    self._send_json(
+                        {"ok": False, "error": "DART API 키를 입력하거나 DART_CRTFC_KEY 환경 변수를 설정하세요."},
+                        HTTPStatus.BAD_REQUEST,
+                    )
+                    return
+                raw = str(body.get("symbol", "")).strip()
+                code, err = resolve_domestic_symbol_user_input(raw)
+                if not code:
+                    self._send_json({"ok": False, "error": err or "종목을 확인하세요."}, HTTPStatus.BAD_REQUEST)
+                    return
+                ensure_corp_codes(refresh=bool(body.get("refresh_codes")))
+                corp = find_corp_by_stock_code(code)
+                if corp is None:
+                    ensure_corp_codes(refresh=True)
+                    corp = find_corp_by_stock_code(code)
+                if corp is None:
+                    self._send_json({"ok": False, "error": "DART 회사코드를 찾지 못했습니다."}, HTTPStatus.NOT_FOUND)
+                    return
+                rows = fetch_disclosures(corp_code=corp.corp_code)
+                with _state_lock:
+                    pk = _state["profile_kind"]
+                _audit(pk, "dart_lookup_ok", {"symbol": code, "corp": corp.corp_name, "count": len(rows)})
+                self._send_json(
+                    {
+                        "ok": True,
+                        "symbol": code,
+                        "label": symbol_display_label(code),
+                        "corp": {"corp_code": corp.corp_code, "corp_name": corp.corp_name},
+                        "disclosures": [
+                            {
+                                "receipt_date": x.receipt_date,
+                                "corp_name": x.corp_name,
+                                "report_name": x.report_name,
+                                "submitter": x.submitter,
+                                "url": x.url,
+                            }
+                            for x in rows
+                        ],
+                    },
+                )
 
             def _handle_order(self, body: dict[str, Any]) -> None:
                 side_s = str(body.get("side", "buy")).lower()

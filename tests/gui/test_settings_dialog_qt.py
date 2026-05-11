@@ -74,15 +74,18 @@ def test_settings_dialog_cancel_does_not_change_startup(
     assert load_gui_settings().startup_profile_kind == before
 
 
-def test_settings_dialog_ok_without_key_shows_critical(
+def test_settings_dialog_ok_without_vault_key_warns_and_skips_encrypted_save(
     qtbot,
     isolated_dialog_home,
     monkeypatch,
 ) -> None:
+    """키는 모두 있어도 AST_KIS_VAULT_KEY 없으면 볼트만 생략하고 계좌·프로필은 저장합니다."""
+
     monkeypatch.delenv("AST_KIS_VAULT_KEY", raising=False)
     crit: list[str] = []
+    warns: list[str] = []
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: None)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warns.append(str(a[2]) if len(a) > 2 else ""))
     monkeypatch.setattr(QMessageBox, "critical", lambda *a, **k: crit.append(str(a[2]) if len(a) > 2 else ""))
 
     dlg = SettingsDialog(None, startup_profile_kind=ProfileKind.PAPER.value, seed_vault_doc={}, seed_from_main=None)
@@ -97,5 +100,9 @@ def test_settings_dialog_ok_without_key_shows_critical(
     qtbot.mouseClick(ok_btn, Qt.MouseButton.LeftButton)
     qtbot.wait(300)
 
-    assert crit
-    assert any("AST_KIS_VAULT_KEY" in c or "키" in c for c in crit)
+    assert not crit
+    assert warns
+    gs = load_gui_settings()
+    assert gs.startup_profile_kind == ProfileKind.PAPER.value
+    vpath = user_kis_vault_path()
+    assert not vpath.is_file()

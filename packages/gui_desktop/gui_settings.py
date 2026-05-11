@@ -3,21 +3,38 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from gui_desktop.balance_summary import normalize_domestic_symbol
 from kis_core.config import ProfileKind
+
+
+def _sanitize_code_list(raw: object, *, max_len: int) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    for x in raw:
+        s = normalize_domestic_symbol(str(x).strip())
+        if len(s) == 6 and s not in out:
+            out.append(s)
+        if len(out) >= max_len:
+            break
+    return out
 
 
 @dataclass
 class GuiPersistentSettings:
     """지속 저장 스키마."""
 
-    schema: int = 3
+    schema: int = 4
     startup_profile_kind: str = ProfileKind.PAPER.value
     # 잔고 조회 편의 (선택): KIS 증권 계좌 CANO·상품코드
     account_cano: str = ""
     account_acnt_prdt_cd: str = "01"
+    # 관심·최근 종목 (6자리 코드)
+    hts_watchlist_codes: list[str] = field(default_factory=list)
+    hts_recent_quote_codes: list[str] = field(default_factory=list)
     # HTS UI (schema ≥ 3 권장)
     hts_use_tabbed_shell: bool = True
     hts_chart_show_ma: bool = False
@@ -69,11 +86,15 @@ def load_gui_settings() -> GuiPersistentSettings:
     prdt = str(prdt_s).strip() if isinstance(prdt_s, (str, int, float)) else "01"
     if not prdt:
         prdt = "01"
+    wl = _sanitize_code_list(raw.get("hts_watchlist_codes"), max_len=80)
+    rc = _sanitize_code_list(raw.get("hts_recent_quote_codes"), max_len=30)[-30:]
     return GuiPersistentSettings(
-        schema=max(sch, 3),
+        schema=max(sch, 4),
         startup_profile_kind=startup,
         account_cano=cano,
         account_acnt_prdt_cd=prdt,
+        hts_watchlist_codes=wl,
+        hts_recent_quote_codes=rc,
         hts_use_tabbed_shell=_as_bool(raw.get("hts_use_tabbed_shell"), True),
         hts_chart_show_ma=_as_bool(raw.get("hts_chart_show_ma"), False),
         hts_chart_ma_period=_as_int(raw.get("hts_chart_ma_period"), 20, lo=2, hi=240),
@@ -83,7 +104,9 @@ def load_gui_settings() -> GuiPersistentSettings:
 
 
 def save_gui_settings(gs: GuiPersistentSettings) -> None:
-    gs.schema = max(gs.schema, 3)
+    gs.schema = max(gs.schema, 4)
+    gs.hts_watchlist_codes = _sanitize_code_list(gs.hts_watchlist_codes, max_len=80)
+    gs.hts_recent_quote_codes = _sanitize_code_list(gs.hts_recent_quote_codes[-40:], max_len=30)[-30:]
     p = gui_settings_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(asdict(gs), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -102,4 +125,35 @@ def save_startup_profile_kind(kind: str) -> None:
         return
     gs = load_gui_settings()
     gs.startup_profile_kind = kind
+    save_gui_settings(gs)
+
+
+def touch_recent_quote_symbol(code: str) -> None:
+    c = normalize_domestic_symbol(code)
+    if len(c) != 6:
+        return
+    gs = load_gui_settings()
+    seq = [x for x in gs.hts_recent_quote_codes if x != c]
+    seq.append(c)
+    gs.hts_recent_quote_codes = seq[-30:]
+    save_gui_settings(gs)
+
+
+def add_watchlist_symbol(code: str) -> None:
+    c = normalize_domestic_symbol(code)
+    if len(c) != 6:
+        return
+    gs = load_gui_settings()
+    if c in gs.hts_watchlist_codes:
+        return
+    gs.hts_watchlist_codes = (gs.hts_watchlist_codes + [c])[:80]
+    save_gui_settings(gs)
+
+
+def remove_watchlist_symbol(code: str) -> None:
+    c = normalize_domestic_symbol(code)
+    if len(c) != 6:
+        return
+    gs = load_gui_settings()
+    gs.hts_watchlist_codes = [x for x in gs.hts_watchlist_codes if x != c]
     save_gui_settings(gs)

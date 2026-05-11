@@ -40,7 +40,7 @@ def test_quote_tab_paper_inquire_price_qt(main_window_tabs, qtbot, monkeypatch) 
     assert qp is not None
     tabs = mw._tabs
     assert tabs is not None
-    tabs.setCurrentWidget(qp)
+    tabs.setCurrentWidget(mw.stock_analysis_panel)
     qtbot.waitUntil(lambda: qp.btn_quote_refresh.isVisible(), timeout=3000)
 
     fill_paper_profile_fields(mw)

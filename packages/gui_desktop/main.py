@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import QApplication
 
 from gui_desktop.env_bootstrap import default_dotenv_search_paths, load_optional_dotenv
+from gui_desktop.hts_styles import apply_app_style
 from gui_desktop.main_shell import MainShell
 
 # pytest-qt / respx 회귀: MainWindow.xxx 가 TradingQuickPanel 위젯을 가리키도록 유지
@@ -24,17 +25,22 @@ _QUICK_WIDGET_EXPORTS: tuple[str, ...] = (
     "btn_sell",
     "btn_train_demo",
     "btn_vault_save",
+    "btn_fill_qty_from_krw",
     "cano",
+    "current_profile_kind",
+    "order_amt_krw",
     "live_app_key",
     "live_app_secret",
     "live_base_url",
     "log_table",
+    "lbl_order_notional",
     "paper_app_key",
     "paper_app_secret",
     "paper_base_url",
     "profile",
     "px",
     "qty",
+    "set_profile_kind",
     "sym",
 )
 
@@ -54,6 +60,7 @@ class MainWindow(MainShell):
 def main() -> None:
     load_optional_dotenv(default_dotenv_search_paths())
     app = QApplication([])
+    apply_app_style(app)
     mw = MainWindow()
     mw.resize(1100, 720)
     mw.show()

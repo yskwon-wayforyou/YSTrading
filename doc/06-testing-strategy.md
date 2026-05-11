@@ -56,6 +56,7 @@
 - `tests/gui/conftest.py`: `run_blocking` 호출을 **스레드에서 `asyncio.run`** 하도록 바꿔, **PySide6 메인 스레드 + respx** 조합에서 간헐 교착을 피한다.
 - **`AST_GUI_TABBED=0`** (테스트 autouse): 기본 회귀는 **탭 없이 Quick 패널만** 띄워 `qtbot.mouseClick` 신뢰도를 유지한다. 시세 탭 시나리오는 `main_window_tabs` 픽스처로 **탭형**을 켠다.
 - **전체 HTS UI·메뉴·Tier 매핑**: [11-hts-ui-and-features-ko.md](11-hts-ui-and-features-ko.md).
+- **기능 ↔ 테스트 ID 매트릭스**: [27-test-matrix-hts-features-ko.md](27-test-matrix-hts-features-ko.md) · 탭·메뉴 스모크는 `tests/gui/test_hts_navigation_smoke.py`.
 
 ## 5. 데스크톱 프리즈(PyInstaller) 회귀
 

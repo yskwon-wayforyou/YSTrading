@@ -26,26 +26,26 @@ class HtsEnvironmentDialog(QDialog):
         on_saved: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("HTS 환경…")
+        self.setWindowTitle("화면·차트 옵션")
         self._on_saved = on_saved
         gs = load_gui_settings()
 
         root = QVBoxLayout(self)
         root.addWidget(
             QLabel(
-                "자격 증명·볼트·시작 프로필은 메뉴「환경 → 설정…」에서 편집합니다.\n"
-                "여기서는 창 구성·차트 기본 옵션만 저장합니다.",
+                "계좌·로그인 정보는 메뉴 「환경 → 설정…」에서 바꿉니다.\n"
+                "여기서는 탭 형태 여부와 차트 기본 표시만 저장합니다.",
             ),
         )
 
         g1 = QGroupBox("창")
         f1 = QFormLayout(g1)
-        self.cb_tabs = QCheckBox("탭형 HTS 셸 사용 (끄면 빠른 매매 단일 화면)")
+        self.cb_tabs = QCheckBox("여러 탭으로 화면 나누기 (끄면 주문 화면 한 장만)")
         self.cb_tabs.setChecked(gs.hts_use_tabbed_shell)
         f1.addRow(self.cb_tabs)
         root.addWidget(g1)
 
-        g2 = QGroupBox("차트 (Tier_C 기본)")
+        g2 = QGroupBox("추세 차트")
         f2 = QFormLayout(g2)
         self.cb_ma_default = QCheckBox("기동 시 MA 표시")
         self.cb_ma_default.setChecked(gs.hts_chart_show_ma)

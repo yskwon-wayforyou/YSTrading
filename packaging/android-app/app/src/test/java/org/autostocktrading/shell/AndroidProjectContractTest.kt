@@ -6,7 +6,7 @@ import org.junit.Test
 
 class AndroidProjectContractTest {
     private fun repoRoot(): File {
-        var dir = File(System.getProperty("user.dir")).canonicalFile
+        var dir = File(System.getProperty("user.dir") ?: ".").canonicalFile
         var depth = 0
         while (depth < 8) {
             if (File(dir, "packages/ast_mobile/static/index.html").isFile) {
@@ -39,12 +39,16 @@ class AndroidProjectContractTest {
             "KIS Trader — Android",
             "매매·주문",
             "시세",
-            "체결조회",
+            "뉴스·공시",
+            "주문조회",
             "설정·볼트",
-            "활동기록",
+            "진단기록",
             "btn_ping",
             "btn_bal",
+            "btn_symbol",
             "btn_quote",
+            "btn_news",
+            "btn_dart",
             "btn_ccld",
             "btn_buy",
             "btn_sell",
@@ -72,6 +76,9 @@ class AndroidProjectContractTest {
         assertTrue(gradle.contains("pkg(\"kis_core\")"))
         assertTrue(gradle.contains("pkg(\"event_store\")"))
         assertTrue(gradle.contains("pkg(\"ast_mobile\")"))
+        assertTrue(gradle.contains("pkg(\"gui_desktop\")"))
+        assertTrue(gradle.contains("install(\"anyio<4.12\")"))
+        assertTrue(gradle.contains("install(\"pycparser<3\")"))
         assertTrue(gradle.contains("install(\"httpx>=0.27\")"))
         assertTrue(gradle.contains("install(\"cryptography>=42\")"))
     }

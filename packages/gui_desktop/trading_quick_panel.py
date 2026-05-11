@@ -6,7 +6,6 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from pydantic import ValidationError as PydanticValidationError
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
@@ -34,7 +33,6 @@ from event_store.sqlite_store import EventStore
 from gui_desktop.gui_settings import (
     load_gui_settings,
     persist_account_fields,
-    save_gui_settings,
     save_startup_profile_kind,
 )
 from kis_core.client import KisHttpClient
@@ -77,45 +75,39 @@ class TradingQuickPanel(QWidget):
 
         layout = QVBoxLayout(self)
 
-        ar = QHBoxLayout()
-        ar.addWidget(QLabel("ML 아티팩트 디렉터리"))
         default_art = Path.home() / ".auto_stock_trading/artifacts/demo"
         self.artifact_dir = QLineEdit(str(default_art))
-        ar.addWidget(self.artifact_dir)
-        self.btn_art_apply = QPushButton("환경 반영 후 애드온 재시작")
+        self.btn_art_apply = QPushButton("폴더 반영 후 예측·연동 다시 불러오기")
         self.btn_art_apply.clicked.connect(self.on_reload_addons_env)
-        ar.addWidget(self.btn_art_apply)
-        layout.addLayout(ar)
-
-        ml_row = QHBoxLayout()
-        self.btn_train_demo = QPushButton("데모 모델 학습 (합성 종가)")
+        self.btn_train_demo = QPushButton("예시 모델 만들기 (연습용)")
         self.btn_train_demo.clicked.connect(self.on_train_demo_model)
-        ml_row.addWidget(self.btn_train_demo)
-        self.btn_model_hint = QPushButton("모델 제안 (seed_closes)")
+        self.btn_model_hint = QPushButton("모델 참고안 보기")
         self.btn_model_hint.clicked.connect(self.on_model_hint)
-        ml_row.addWidget(self.btn_model_hint)
-        self.btn_export_events = QPushButton("이벤트 JSONL 내보내기")
+        self.btn_export_events = QPushButton("진단 기록 저장…")
         self.btn_export_events.clicked.connect(self.on_export_events_jsonl)
-        ml_row.addWidget(self.btn_export_events)
-        layout.addLayout(ml_row)
-
-        layout.addWidget(
-            QLabel("아래에 모의·실전 키를 각각 입력합니다. API 호출 시 사용할 프로필만 위에서 고릅니다."),
+        self._credential_host = QWidget(self)
+        cred_layout = QVBoxLayout(self._credential_host)
+        intro = QLabel(
+            "모의·실전 로그인 정보는 기본 숨김입니다. 입력·변경은 상단 「설정」 또는 메뉴 「환경」을 이용하세요. "
+            "고급 사용자만 이 블록을 펼칩니다.",
         )
+        intro.setWordWrap(True)
 
         row_pf = QHBoxLayout()
-        row_pf.addWidget(QLabel("현재 API 프로필 — 잔고·주문·연결 테스트에 사용 (재시작 시 유지)"))
+        row_pf.addWidget(QLabel("투자 구분 (잔고·주문·시세에 적용)"))
         self.profile = QComboBox()
-        self.profile.addItems([ProfileKind.PAPER.value, ProfileKind.LIVE.value])
+        self.profile.addItem("모의투자", ProfileKind.PAPER.value)
+        self.profile.addItem("실전투자", ProfileKind.LIVE.value)
         self.profile.blockSignals(True)
         startup = self._gui_settings.startup_profile_kind
         self.profile.setCurrentIndex(1 if startup == ProfileKind.LIVE.value else 0)
         self.profile.blockSignals(False)
         row_pf.addWidget(self.profile)
         row_pf.addStretch(1)
-        layout.addLayout(row_pf)
+        cred_layout.addWidget(intro)
+        cred_layout.addLayout(row_pf)
 
-        grp_p = QGroupBox("모의투자 (paper)")
+        grp_p = QGroupBox("모의투자")
         form_p = QFormLayout(grp_p)
         self.paper_base_url = QLineEdit()
         self.paper_base_url.setPlaceholderText(DEFAULT_KIS_PAPER_BASE_URL_STR)
@@ -123,12 +115,11 @@ class TradingQuickPanel(QWidget):
         self.paper_app_key.setEchoMode(QLineEdit.EchoMode.Password)
         self.paper_app_secret = QLineEdit()
         self.paper_app_secret.setEchoMode(QLineEdit.EchoMode.Password)
-        form_p.addRow(QLabel("REST base URL"), self.paper_base_url)
-        form_p.addRow(QLabel("App Key"), self.paper_app_key)
-        form_p.addRow(QLabel("App Secret"), self.paper_app_secret)
-        layout.addWidget(grp_p)
+        form_p.addRow(QLabel("서버 주소(URL)"), self.paper_base_url)
+        form_p.addRow(QLabel("앱 키"), self.paper_app_key)
+        form_p.addRow(QLabel("앱 시크릿(App Secret, 계좌 비밀번호 아님)"), self.paper_app_secret)
 
-        grp_l = QGroupBox("실전투자 (live)")
+        grp_l = QGroupBox("실전투자")
         form_l = QFormLayout(grp_l)
         self.live_base_url = QLineEdit()
         self.live_base_url.setPlaceholderText(DEFAULT_KIS_LIVE_BASE_URL_STR)
@@ -136,41 +127,56 @@ class TradingQuickPanel(QWidget):
         self.live_app_key.setEchoMode(QLineEdit.EchoMode.Password)
         self.live_app_secret = QLineEdit()
         self.live_app_secret.setEchoMode(QLineEdit.EchoMode.Password)
-        form_l.addRow(QLabel("REST base URL"), self.live_base_url)
-        form_l.addRow(QLabel("App Key"), self.live_app_key)
-        form_l.addRow(QLabel("App Secret"), self.live_app_secret)
-        layout.addWidget(grp_l)
+        form_l.addRow(QLabel("서버 주소(URL)"), self.live_base_url)
+        form_l.addRow(QLabel("앱 키"), self.live_app_key)
+        form_l.addRow(QLabel("앱 시크릿(App Secret, 계좌 비밀번호 아님)"), self.live_app_secret)
+        cred_layout.addWidget(grp_p)
+        cred_layout.addWidget(grp_l)
 
         self._vault_path_label = QLabel()
         self._vault_path_label.setWordWrap(True)
-        layout.addWidget(self._vault_path_label)
+        cred_layout.addWidget(self._vault_path_label)
 
         vault_row = QHBoxLayout()
-        self.btn_fernet_key = QPushButton("암호화 보안키 생성·PC에 저장")
+        self.btn_fernet_key = QPushButton("암호화 보안키 만들기 · 이 PC에 저장")
         self.btn_fernet_key.setToolTip(
-            "Fernet 키를 만들고 ~/.auto_stock_trading/.env 의 AST_KIS_VAULT_KEY 로 저장합니다.",
+            "로그인 정보를 파일로 저장할 때 쓰는 보안 키입니다. 만들면 사용자 폴더의 설정 파일에 기록합니다.",
         )
         self.btn_fernet_key.clicked.connect(self.on_generate_fernet_key)
         vault_row.addWidget(self.btn_fernet_key)
-        self.btn_vault_save = QPushButton("입력한 자격증명을 암호화 볼트에 저장·반영")
+        self.btn_vault_save = QPushButton("입력한 로그인 정보 암호 저장 · 화면에 다시 채우기")
         self.btn_vault_save.setToolTip(
-            "모의·실전 키를 ~/.auto_stock_trading/kis_vault.enc 에 암호화 저장하고 폼에 다시 읽습니다.",
+            "모의·실전 정보를 한 파일에 암호로 저장하고, 필요할 때 폼으로 불러옵니다.",
         )
         self.btn_vault_save.clicked.connect(self.on_save_credentials_to_encrypted_vault)
         vault_row.addWidget(self.btn_vault_save)
         vault_row.addStretch(1)
-        layout.addLayout(vault_row)
+        cred_layout.addLayout(vault_row)
+        show_creds_env = os.environ.get("AST_GUI_SHOW_CREDS_PANEL", "").strip().lower()
+        self._credential_host.setVisible(show_creds_env in ("1", "true", "yes", "on"))
+        layout.addWidget(self._credential_host)
+
+        header = QHBoxLayout()
+        self._profile_status = QLabel()
+        self._profile_status.setTextFormat(Qt.TextFormat.RichText)
+        self._profile_status.setWordWrap(True)
+        header.addWidget(self._profile_status, stretch=1)
+        btn_open_env = QPushButton("설정…")
+        btn_open_env.setToolTip("계좌번호, 증권 앱 로그인 정보, 모의·실전 선택을 한곳에서 바꿉니다.")
+        btn_open_env.clicked.connect(lambda: self.open_settings())
+        header.addWidget(btn_open_env)
+        layout.addLayout(header)
 
         self._banner = QLabel()
         self._banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._banner)
 
-        self.btn_ping = QPushButton("연결 테스트 (토큰)")
+        self.btn_ping = QPushButton("증권사 연결 확인")
         self.btn_ping.clicked.connect(self.on_ping_token)
         layout.addWidget(self.btn_ping)
 
         acc = QHBoxLayout()
-        acc.addWidget(QLabel("CANO(8)"))
+        acc.addWidget(QLabel("계좌번호(8자리)"))
         self.cano = QLineEdit()
         self.cano.setPlaceholderText("예: 12345678")
         acc.addWidget(self.cano)
@@ -182,11 +188,11 @@ class TradingQuickPanel(QWidget):
         self.acnt_prdt.editingFinished.connect(self._persist_account_prefs)
         layout.addLayout(acc)
 
-        self.btn_bal = QPushButton("통합잔고 조회 (스텁 TR/경로)")
+        self.btn_bal = QPushButton("통합잔고 조회")
         self.btn_bal.clicked.connect(self.on_balance)
         layout.addWidget(self.btn_bal)
 
-        layout.addWidget(QLabel("수동 주문 (TR-ID·바디 필드명은 증권사 문서 확인)"))
+        layout.addWidget(QLabel("수동 주문 (수량·가격을 확인한 뒤 주문합니다)"))
 
         oh = QHBoxLayout()
         self.sym = QLineEdit("005930")
@@ -209,30 +215,128 @@ class TradingQuickPanel(QWidget):
         ob.addWidget(self.btn_sell)
         layout.addLayout(ob)
 
-        layout.addWidget(QLabel("감사 로그"))
+        self._home_dashboard: QWidget | None = None
+
+        self.lbl_order_notional = QLabel("예상 주문금액: —")
+        self.lbl_order_notional.setObjectName("orderNotionalHint")
+        layout.addWidget(self.lbl_order_notional)
+
+        krw_row = QHBoxLayout()
+        self.order_amt_krw = QLineEdit()
+        self.order_amt_krw.setPlaceholderText("목표 금액(원, 정수)")
+        krw_row.addWidget(QLabel("금액기준"))
+        krw_row.addWidget(self.order_amt_krw)
+        self.btn_fill_qty_from_krw = QPushButton("금액→수량 채우기(지정가 기준)")
+        self.btn_fill_qty_from_krw.clicked.connect(self.on_fill_qty_from_notional_krw)
+        krw_row.addWidget(self.btn_fill_qty_from_krw)
+        layout.addLayout(krw_row)
+
+        for w in (self.sym, self.qty, self.px):
+            w.textChanged.connect(self._refresh_order_notional_hint)
+
+        layout.addWidget(QLabel("최근 주문·조회 요약"))
         self.log_table = QTableWidget(0, 4)
-        self.log_table.setHorizontalHeaderLabels(["시각", "프로필", "종류", "요약"])
+        self.log_table.setHorizontalHeaderLabels(["시각", "투자 구분", "내역", "요약"])
         self.log_table.horizontalHeader().setStretchLastSection(True)
         self.log_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         layout.addWidget(self.log_table)
 
         self.profile.currentTextChanged.connect(self._on_profile_combo_changed)
+        self._sync_profile_status()
 
         os.environ["AST_ARTIFACT_DIR"] = str(self._artifact_path().expanduser().resolve())
         _async_gui.run_blocking(
-            self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={})),
+            self._addon_host.startup(AddonContext(profile_kind=self.current_profile_kind(), extra={})),
         )
         self.refresh_banner()
         self.reload_log()
         self._refresh_vault_path_hint()
         self._autoload_vault_if_configured()
+        self._refresh_order_notional_hint()
+
+    def attach_home_dashboard(self, panel: QWidget | None) -> None:
+        """현황 탭이 잔고 스냅샷을 받을 수 있게 연결."""
+
+        self._home_dashboard = panel
+
+    def sync_symbol_and_price_hint(self, symbol: str, price_hint: int | None) -> None:
+        sym = symbol.strip()
+        if sym:
+            self.sym.setText(sym)
+        if price_hint is not None and price_hint > 0:
+            self.px.setText(str(price_hint))
+
+    def recent_trading_events(self, *, limit: int = 120) -> list:
+        return self._store.recent(limit)
+
+    def _refresh_order_notional_hint(self) -> None:
+        try:
+            q = int(self.qty.text().replace(",", "").strip())
+            px = int(self.px.text().replace(",", "").strip())
+            if q <= 0 or px <= 0:
+                self.lbl_order_notional.setText("예상 주문금액: —")
+                return
+            tot = q * px
+            self.lbl_order_notional.setText(f"예상 주문금액: ₩{tot:,}")
+        except ValueError:
+            self.lbl_order_notional.setText("예상 주문금액: —")
+
+    def current_profile_kind(self) -> str:
+        data = self.profile.currentData()
+        if data in (ProfileKind.PAPER.value, ProfileKind.LIVE.value):
+            return str(data)
+        text = self.profile.currentText()
+        return text if text in (ProfileKind.PAPER.value, ProfileKind.LIVE.value) else ProfileKind.PAPER.value
+
+    @staticmethod
+    def profile_kind_label(kind: str) -> str:
+        return "실전투자" if kind == ProfileKind.LIVE.value else "모의투자"
+
+    def on_fill_qty_from_notional_krw(self) -> None:
+        raw = self.order_amt_krw.text().replace(",", "").strip()
+        try:
+            krw = int(raw)
+            px = int(self.px.text().replace(",", "").strip())
+        except ValueError:
+            QMessageBox.warning(self, "금액·가격", "목표 금액과 지정가가 올바른 정수인지 확인하세요.")
+            return
+        if krw <= 0:
+            QMessageBox.warning(self, "금액", "목표 금액은 양수 정수여야 합니다.")
+            return
+        if px <= 0:
+            QMessageBox.warning(self, "가격", "지정가는 양수 정수여야 합니다.")
+            return
+        qty = krw // px
+        if qty <= 0:
+            QMessageBox.warning(self, "수량", "지정가가 목표 금액보다 커 산출 수량이 0입니다.")
+            return
+        self.qty.setText(str(qty))
+        self._refresh_order_notional_hint()
 
     def reload_gui_settings(self) -> None:
         """HTS 환경 대화상자 등에서 저장 후 메모리 상 설정을 다시 읽는다."""
 
         self._gui_settings = load_gui_settings()
 
-    def open_settings(self) -> None:
+    def _sync_profile_status(self) -> None:
+        k = self.current_profile_kind()
+        self._profile_status.setText(
+            f"현재 투자 구분: <b>{self.profile_kind_label(k)}</b> · 메뉴 「투자 구분」 또는 「설정」에서 전환합니다.",
+        )
+
+    def set_profile_kind(self, kind: str) -> None:
+        if kind not in (ProfileKind.PAPER.value, ProfileKind.LIVE.value):
+            return
+        self.profile.blockSignals(True)
+        idx = self.profile.findData(kind)
+        self.profile.setCurrentIndex(idx if idx >= 0 else 0)
+        self.profile.blockSignals(False)
+        save_startup_profile_kind(kind)
+        self._gui_settings.startup_profile_kind = kind
+        self.refresh_banner()
+        self._sync_profile_status()
+
+    def open_settings(self) -> bool:
         from PySide6.QtWidgets import QDialog
 
         from gui_desktop.settings_dialog import SettingsDialog, dialog_seed_vault_dict
@@ -246,25 +350,28 @@ class TradingQuickPanel(QWidget):
             seed_from_main=seed_main or None,
         )
         if dlg.exec() != QDialog.DialogCode.Accepted:
-            return
-        self._gui_settings.startup_profile_kind = dlg.startup_profile_kind()
-        save_gui_settings(self._gui_settings)
+            return False
+        self.reload_gui_settings()
         self.profile.blockSignals(True)
-        self.profile.setCurrentIndex(1 if self._gui_settings.startup_profile_kind == ProfileKind.LIVE.value else 0)
+        pk = dlg.startup_profile_kind()
+        self.profile.setCurrentIndex(1 if pk == ProfileKind.LIVE.value else 0)
         self.profile.blockSignals(False)
-        save_startup_profile_kind(self.profile.currentText())
+        self.cano.setText(self._gui_settings.account_cano)
+        self.acnt_prdt.setText(self._gui_settings.account_acnt_prdt_cd or "01")
         self.refresh_banner()
+        self._sync_profile_status()
         self._load_vault_into_form()
         self._refresh_vault_path_hint()
+        return True
 
     def _refresh_vault_path_hint(self) -> None:
         u = user_kis_vault_path()
         state = "파일 있음" if u.is_file() else "아직 없음"
         if os.environ.get("AST_KIS_VAULT_KEY", "").strip():
-            key_ok = "보안키 로드됨"
+            key_ok = "암호 보안키: 설정됨"
         else:
-            key_ok = "보안키 없음(AST_KIS_VAULT_KEY)"
-        self._vault_path_label.setText(f"암호화 볼트: {u} · {state} · {key_ok}")
+            key_ok = "암호 보안키: 아직 없음"
+        self._vault_path_label.setText(f"암호 저장 파일: {u} · {state} · {key_ok}")
 
     def on_generate_fernet_key(self) -> None:
         from cryptography.fernet import Fernet
@@ -273,12 +380,12 @@ class TradingQuickPanel(QWidget):
 
         raw = Fernet.generate_key().decode("ascii")
         d = QDialog(self)
-        d.setWindowTitle("암호화 보안키 (Fernet)")
+        d.setWindowTitle("암호화 보안키")
         lay = QVBoxLayout(d)
         lay.addWidget(
             QLabel(
-                "이 키는 복구 불가입니다. 비밀번호 관리자에 백업하세요.\n"
-                "「확인」을 누르면 현재 앱에 적용하고 ~/.auto_stock_trading/.env 에 저장합니다.",
+                "이 키는 분실하면 복구할 수 없습니다. 비밀번호 관리자 등에 따로 적어 두세요.\n"
+                "「확인」을 누르면 지금 프로그램에 적용하고, 이 PC 사용자 폴더의 설정 파일에 저장합니다.",
             ),
         )
         te = QTextEdit(raw)
@@ -307,21 +414,21 @@ class TradingQuickPanel(QWidget):
         try:
             upsert_flat_dotenv(dest, {"AST_KIS_VAULT_KEY": raw})
         except OSError as exc:
-            QMessageBox.critical(self, "저장", f".env 쓰기 실패: {exc}")
+            QMessageBox.critical(self, "저장", f"설정 파일에 쓰지 못했습니다: {exc}")
             return
         self._refresh_vault_path_hint()
         QMessageBox.information(
             self,
             "보안키",
-            f"AST_KIS_VAULT_KEY 를 적용했습니다.\n저장 위치: {dest}",
+            f"암호 보안키를 적용했습니다.\n저장 위치:\n{dest}",
         )
 
     def on_save_credentials_to_encrypted_vault(self) -> None:
         if not os.environ.get("AST_KIS_VAULT_KEY", "").strip():
             QMessageBox.warning(
                 self,
-                "볼트",
-                "먼저 「암호화 보안키 생성·PC에 저장」으로 Fernet 키를 만드세요.",
+                "저장 불가",
+                "먼저 「암호화 보안키 만들기 · 이 PC에 저장」으로 보안키를 만들어 주세요.",
             )
             return
         pu = self.paper_base_url.text().strip() or DEFAULT_KIS_PAPER_BASE_URL_STR
@@ -334,7 +441,7 @@ class TradingQuickPanel(QWidget):
             QMessageBox.warning(
                 self,
                 "입력",
-                "모의·실전 각각 App Key / App Secret 을 모두 입력하세요.",
+                "모의·실전 각각 앱 키와 비밀번호를 모두 입력해 주세요.",
             )
             return
         paper_block = {"app_key": pk, "app_secret": ps, "base_url": pu}
@@ -356,17 +463,19 @@ class TradingQuickPanel(QWidget):
             merged[ProfileKind.LIVE.value] = dict(live_block)
             write_kis_vault(merged, uvp)
         except KisVaultError as exc:
-            QMessageBox.critical(self, "볼트", str(exc))
+            QMessageBox.critical(self, "저장 오류", str(exc))
             return
         self._load_vault_into_form(path=uvp)
         self._refresh_vault_path_hint()
         self._audit("vault_saved", {"path": str(uvp.resolve())})
-        QMessageBox.information(self, "볼트", f"암호화 저장 후 폼에 반영했습니다.\n{uvp}")
+        QMessageBox.information(self, "저장 완료", f"암호로 저장했고 화면에 반영했습니다.\n{uvp}")
 
-    def _on_profile_combo_changed(self, profile_text: str) -> None:
-        save_startup_profile_kind(profile_text)
-        self._gui_settings.startup_profile_kind = profile_text
+    def _on_profile_combo_changed(self, _profile_text: str) -> None:
+        profile_kind = self.current_profile_kind()
+        save_startup_profile_kind(profile_kind)
+        self._gui_settings.startup_profile_kind = profile_kind
         self.refresh_banner()
+        self._sync_profile_status()
 
     def _credential_block(self, kind: str) -> tuple[QLineEdit, QLineEdit, QLineEdit]:
         if kind == ProfileKind.PAPER.value:
@@ -419,7 +528,7 @@ class TradingQuickPanel(QWidget):
                 else:
                     url_e.clear()
         except KisVaultError as exc:
-            QMessageBox.warning(self, "볼트 불러오기", str(exc))
+            QMessageBox.warning(self, "불러오기", str(exc))
 
     def _artifact_path(self) -> Path:
         raw = self.artifact_dir.text().strip()
@@ -430,14 +539,14 @@ class TradingQuickPanel(QWidget):
 
         async def doit() -> None:
             await self._addon_host.shutdown()
-            await self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={}))
+            await self._addon_host.startup(AddonContext(profile_kind=self.current_profile_kind(), extra={}))
 
         try:
             _async_gui.run_blocking(doit())
             self._audit("addon_reloaded", {"AST_ARTIFACT_DIR": os.environ["AST_ARTIFACT_DIR"]})
-            QMessageBox.information(self, "애드온", "재시작했습니다.")
+            QMessageBox.information(self, "연동", "예측·연동 기능을 다시 불러왔습니다.")
         except Exception as exc:
-            QMessageBox.critical(self, "애드온", str(exc))
+            QMessageBox.critical(self, "연동", str(exc))
 
     def on_train_demo_model(self) -> None:
         try:
@@ -445,8 +554,9 @@ class TradingQuickPanel(QWidget):
         except ImportError:
             QMessageBox.warning(
                 self,
-                "ML",
-                'scikit-learn 등이 필요합니다: pip install -e ".[ml]"',
+                "연습 모델",
+                "예시 학습 기능을 쓰려면 별도 설치가 필요합니다. "
+                "개발 안내 또는 설치 목록 문서에서 「ml」 옵션을 확인해 주세요.",
             )
             return
 
@@ -457,7 +567,7 @@ class TradingQuickPanel(QWidget):
             await asyncio.to_thread(lambda: train_demo(out_dir=root, seed=0))
             os.environ["AST_ARTIFACT_DIR"] = str(root.resolve())
             await self._addon_host.shutdown()
-            await self._addon_host.startup(AddonContext(profile_kind=self.profile.currentText(), extra={}))
+            await self._addon_host.startup(AddonContext(profile_kind=self.current_profile_kind(), extra={}))
 
         try:
             _async_gui.run_blocking(doit())
@@ -475,7 +585,7 @@ class TradingQuickPanel(QWidget):
             snap["closes_json_path"] = str(sj)
 
         async def collect() -> list[dict[str, object]]:
-            ctx = AddonContext(profile_kind=self.profile.currentText(), extra={})
+            ctx = AddonContext(profile_kind=self.current_profile_kind(), extra={})
             merged: list[dict[str, object]] = []
             for a in self._addon_host.addons:
                 fn = getattr(a, "propose_action", None)
@@ -503,7 +613,7 @@ class TradingQuickPanel(QWidget):
             QMessageBox.critical(self, "내보내기", str(exc))
 
     def refresh_banner(self) -> None:
-        if self.profile.currentText() == ProfileKind.LIVE.value:
+        if self.current_profile_kind() == ProfileKind.LIVE.value:
             self._banner.setStyleSheet("background:#5c1a1a;color:white;padding:10px;font-weight:bold;")
             self._banner.setText("실계좌 — 주문은 직전에 HTS 등으로 교차 검증할 것.")
         else:
@@ -514,7 +624,7 @@ class TradingQuickPanel(QWidget):
         return self._build_profile_model()
 
     def _build_profile_model(self) -> KisProfile:
-        kind = ProfileKind(self.profile.currentText())
+        kind = ProfileKind(self.current_profile_kind())
         url_e, key_e, sec_e = self._credential_block(kind.value)
         raw = url_e.text().strip()
         if not raw:
@@ -538,7 +648,11 @@ class TradingQuickPanel(QWidget):
             tok = _async_gui.run_blocking(ping())
             masked = tok[:6] + "…" if len(tok) > 6 else "…"
             self._audit("connection_ok", {"token_preview": masked})
-            QMessageBox.information(self, "토큰", "발급 성공 — 로그는 일부만 저장")
+            QMessageBox.information(
+                self,
+                "연결",
+                "증권 서버와 연결 확인되었습니다. 자세한 응답은 진단 기록에 일부만 남깁니다.",
+            )
         except Exception as exc:
             QMessageBox.critical(self, "실패", str(exc))
 
@@ -546,7 +660,7 @@ class TradingQuickPanel(QWidget):
         cano = self.cano.text().strip()
         prdt = self.acnt_prdt.text().strip()
         if len(cano) != 8 or not cano.isdigit():
-            QMessageBox.warning(self, "CANO", "8자리 숫자 계좌번호를 입력하세요.")
+            QMessageBox.warning(self, "계좌번호", "8자리 숫자 계좌번호를 입력하세요.")
             return
         if len(prdt) != 2 or not prdt.isdigit():
             QMessageBox.warning(self, "상품코드", "2자리 숫자 상품코드를 입력하세요.")
@@ -561,6 +675,11 @@ class TradingQuickPanel(QWidget):
 
             out = _async_gui.run_blocking(doit())
             self._audit("balance_ok", {"preview": str(out)[:2000]})
+            h = getattr(self, "_home_dashboard", None)
+            if h is not None:
+                apply_fn = getattr(h, "apply_balance_snapshot", None)
+                if callable(apply_fn):
+                    apply_fn(out)
             QMessageBox.information(self, "잔고", json.dumps(out, ensure_ascii=False)[:1200])
         except Exception as exc:
             self._audit("balance_failed", {"error": str(exc)})
@@ -573,20 +692,25 @@ class TradingQuickPanel(QWidget):
 
     def _audit(self, event_type: str, payload: dict) -> None:
         self._store.append(
-            profile=self.profile.currentText(),
+            profile=self.profile_kind_label(self.current_profile_kind()),
             event_type=event_type,
             payload=payload,
         )
         self.reload_log()
 
     def reload_log(self) -> None:
+        from gui_desktop.history_pn_placeholder import HistoryPnPlaceholder
+
         rows = self._store.recent(80)
         self.log_table.setRowCount(len(rows))
         for r, ev in enumerate(rows):
             self.log_table.setItem(r, 0, QTableWidgetItem(ev.ts_utc))
             self.log_table.setItem(r, 1, QTableWidgetItem(ev.profile))
-            self.log_table.setItem(r, 2, QTableWidgetItem(ev.event_type))
-            self.log_table.setItem(r, 3, QTableWidgetItem(json.dumps(ev.payload, ensure_ascii=False)[:800]))
+            kind_item = QTableWidgetItem(HistoryPnPlaceholder._event_label(ev.event_type))
+            kind_item.setData(Qt.ItemDataRole.UserRole, ev.event_type)
+            self.log_table.setItem(r, 2, kind_item)
+            summary = HistoryPnPlaceholder._payload_summary(ev.event_type, ev.payload)
+            self.log_table.setItem(r, 3, QTableWidgetItem(summary))
 
     def on_order(self, side: OrderSide) -> None:
         try:
@@ -597,7 +721,7 @@ class TradingQuickPanel(QWidget):
                 quantity=int(self.qty.text().strip()),
                 limit_price=int(self.px.text().strip()),
             )
-        except (ProfileMismatchError, KISValidationError, ValueError, PydanticValidationError) as exc:
+        except (ProfileMismatchError, KISValidationError, ValueError) as exc:
             QMessageBox.warning(self, "파라미터", str(exc))
             return
 
@@ -610,6 +734,15 @@ class TradingQuickPanel(QWidget):
             )
             if confirm != QMessageBox.StandardButton.Yes:
                 return
+
+        cano = self.cano.text().strip()
+        prdt = self.acnt_prdt.text().strip() or "01"
+        if len(cano) != 8 or not cano.isdigit():
+            QMessageBox.warning(self, "계좌번호", "주문 전에 8자리 계좌번호를 입력했는지 확인하세요.")
+            return
+        if len(prdt) != 2 or not prdt.isdigit():
+            QMessageBox.warning(self, "상품코드", "2자리 상품코드를 입력했는지 확인하세요.")
+            return
 
         tr_buy, tr_sell = cash_limit_tr_pair(prof.kind)
 
@@ -626,6 +759,8 @@ class TradingQuickPanel(QWidget):
                     tr_buy=tr_buy,
                     tr_sell=tr_sell,
                     live_confirm=live_ok if prof.kind == ProfileKind.LIVE else None,
+                    cano=cano,
+                    acnt_prdt_cd=prdt,
                 )
 
         try:

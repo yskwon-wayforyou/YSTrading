@@ -32,9 +32,9 @@ def test_android_build_syncs_python_mobile_packages() -> None:
     assert "ConstraintLayout" not in layout
     assert 'Regex("merge.*PythonSources")' in gradle
     assert 'dependsOn("syncPythonPackages")' in gradle
-    for package in ("kis_core", "event_store", "addons", "ast_mobile"):
+    for package in ("kis_core", "event_store", "addons", "ast_mobile", "gui_desktop"):
         assert f'pkg("{package}")' in gradle
-    for dep in ("httpx", "cryptography", "eval-type-backport"):
+    for dep in ("anyio<4.12", "pycparser<3", "httpx", "cryptography", "eval-type-backport"):
         assert f'install("{dep}' in gradle
 
 
@@ -45,17 +45,24 @@ def test_mobile_static_ui_exposes_trading_features() -> None:
         "KIS Trader — Android",
         "매매·주문",
         "시세",
-        "체결조회",
+        "뉴스·공시",
+        "주문조회",
         "설정·볼트",
-        "활동기록",
+        "진단기록",
         "btn_ping",
         "btn_bal",
+        "btn_symbol",
         "btn_quote",
+        "btn_news",
+        "btn_dart",
         "btn_ccld",
         "btn_buy",
         "btn_sell",
         "btn_vault_save",
         "btn_events_export",
+        "/api/symbols",
+        "/api/news",
+        "/api/dart",
         "/api/order",
         "/api/ccld",
     ):

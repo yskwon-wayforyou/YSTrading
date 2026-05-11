@@ -47,10 +47,6 @@ def _pyinstaller_argv() -> list[str]:
         "--hidden-import",
         "httpx",
         "--hidden-import",
-        "pydantic",
-        "--hidden-import",
-        "pydantic.deprecated",
-        "--hidden-import",
         "eval_type_backport",
     ]
 

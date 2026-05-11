@@ -11,6 +11,7 @@ credentials/kis_vault.enc
 # Android (Gradle 로컬)
 packaging/android-app/.gradle/
 packaging/android-app/**/build/
+packaging/android-app/app/src/main/python/
 packaging/android-app/local.properties
 
 # Byte-compiled / optimized / DLL files

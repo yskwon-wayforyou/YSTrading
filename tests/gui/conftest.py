@@ -51,6 +51,13 @@ def noop_message_boxes(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _gui_tests_show_cred_panel(monkeypatch: pytest.MonkeyPatch) -> None:
+    """TradingQuickPanel 자격증명 폼은 기본 접힘; 회귀는 위젯이 보이거나 동일 부모 안에 존재."""
+
+    monkeypatch.setenv("AST_GUI_SHOW_CREDS_PANEL", "1")
+
+
+@pytest.fixture(autouse=True)
 def _gui_test_force_classic_tabs(monkeypatch: pytest.MonkeyPatch) -> None:
     """탭 셸에서는 버튼 클릭 헤드리스 회귀가 깨질 수 있어 기본은 단일(빠른 매매) 패널."""
 

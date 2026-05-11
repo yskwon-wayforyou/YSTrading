@@ -47,13 +47,13 @@
   <nav id="nav"></nav>
 
   <section id="tab-trade" class="active">
-    <label>프로필</label>
+    <label>투자 구분</label>
     <select id="profile_kind">
-      <option value="paper">paper (모의)</option>
-      <option value="live">live (실전)</option>
+      <option value="paper">모의투자</option>
+      <option value="live">실전투자</option>
     </select>
     <div class="row2">
-      <div><label>계좌 CANO (8)</label><input id="cano" inputmode="numeric"/></div>
+      <div><label>계좌번호 8자리</label><input id="cano" inputmode="numeric"/></div>
       <div><label>상품코드 (2)</label><input id="acnt_prdt" inputmode="numeric"/></div>
     </div>
     <div class="btn-row">
@@ -75,10 +75,26 @@
   </section>
 
   <section id="tab-quote">
-    <label>종목코드</label>
+    <label>종목명 또는 종목코드</label>
     <input id="q_sym" value="005930"/>
-    <div class="btn-row"><button type="button" class="action" id="btn_quote">시세 조회 (REST)</button></div>
+    <div class="btn-row">
+      <button type="button" class="action neutral" id="btn_symbol">종목 찾기</button>
+      <button type="button" class="action" id="btn_quote">시세 조회</button>
+    </div>
+    <div id="symbols_out" class="log"></div>
     <div id="quote_out" class="log"></div>
+  </section>
+
+  <section id="tab-news">
+    <label>종목명 또는 종목코드</label>
+    <input id="n_sym" value="005930"/>
+    <label>DART API 키(선택, 기기에 저장하지 않음)</label>
+    <input id="dart_key" type="password" placeholder="OpenDART API 키"/>
+    <div class="btn-row">
+      <button type="button" class="action" id="btn_news">뉴스 조회</button>
+      <button type="button" class="action" id="btn_dart">DART 공시 조회</button>
+    </div>
+    <div id="news_out" class="log"></div>
   </section>
 
   <section id="tab-ccld">
@@ -87,8 +103,12 @@
       <div><label>시작 YYYYMMDD</label><input id="c_start" /></div>
       <div><label>종료 YYYYMMDD</label><input id="c_end" /></div>
     </div>
-    <label>CCLD_DVSN (00전체 / 01체결 / 02미체결)</label>
-    <input id="c_div" value="00"/>
+    <label>조회 구분</label>
+    <select id="c_div">
+      <option value="00">전체 주문·체결</option>
+      <option value="01">체결된 것만</option>
+      <option value="02">미체결만</option>
+    </select>
     <div class="btn-row"><button type="button" class="action" id="btn_ccld">조회</button></div>
     <div id="ccld_out" class="log"></div>
   </section>
@@ -101,11 +121,11 @@
       <button type="button" class="action" id="btn_apply_key">키 보관·적용</button>
     </div>
     <hr style="border-color:#30363d;margin:16px 0"/>
-    <h3 style="margin:0 0 8px;font-size:1rem;">모의 paper</h3>
+    <h3 style="margin:0 0 8px;font-size:1rem;">모의투자</h3>
     <label>Base URL</label><input id="p_url" placeholder="https://openapivts..."/>
     <label>앱 키</label><input id="p_key"/>
     <label>앱 시크릿</label><input id="p_sec" type="password"/>
-    <h3 style="margin:16px 0 8px;font-size:1rem;">실전 live</h3>
+    <h3 style="margin:16px 0 8px;font-size:1rem;">실전투자</h3>
     <label>Base URL</label><input id="l_url" placeholder="https://openapi..."/>
     <label>앱 키</label><input id="l_key"/>
     <label>앱 시크릿</label><input id="l_sec" type="password"/>
@@ -125,9 +145,9 @@
   </section>
 
   <section id="tab-help">
-    <p>Windows/macOS 빌드는 PySide6 전체 HTS 탭 UI를 포함합니다. 이 APK는 <b>동일 kis_core</b>로 REST 매매·시세·볼트를 제공하며,
+    <p>Windows/macOS 빌드는 전체 탭 UI를 포함합니다. 이 APK는 같은 증권사 연결 기능으로 매매·시세·뉴스·공시·보안 저장을 제공하며,
       ML 학습·차트(pykrx)·웹소켓 등 무거운 데스크톱 전용 기능은 포함하지 않습니다.</p>
-    <p class="ok">실전 주문 전 confirm_live 확인 및 HTS 교차검증을 권장합니다.</p>
+    <p class="ok">실전 주문 전 주문 내용과 계좌를 공식 앱 또는 HTS에서 다시 확인하세요.</p>
   </section>
 
 <script>
@@ -135,9 +155,10 @@ const API = '';
 const tabs = [
   ['trade','매매·주문'],
   ['quote','시세'],
-  ['ccld','체결조회'],
+  ['news','뉴스·공시'],
+  ['ccld','주문조회'],
   ['vault','설정·볼트'],
-  ['events','활동기록'],
+  ['events','진단기록'],
   ['help','도움말'],
 ];
 function $(id){ return document.getElementById(id); }
@@ -219,10 +240,30 @@ document.getElementById('btn_bal').onclick = async ()=>{
   try{ const j=await api('/api/balance'); o.textContent=JSON.stringify(j,null,2); o.className='log ok';}
   catch(e){ o.textContent=String(e); o.className='log err';}
 };
+document.getElementById('btn_symbol').onclick = async ()=>{
+  const o=$('symbols_out'); o.textContent='…';
+  try{
+    const j=await api('/api/symbols', {query:$('q_sym').value});
+    o.textContent=(j.symbols||[]).map(x=>x.label).join('\n') || '일치하는 종목이 없습니다.';
+    o.className='log ok';
+  }catch(e){ o.textContent=String(e); o.className='log err';}
+};
 document.getElementById('btn_quote').onclick = async ()=>{
   const o=$('quote_out'); o.textContent='…';
   try{ const j=await api('/api/quote', {symbol:$('q_sym').value}); o.textContent=JSON.stringify(j,null,2); o.className='log ok';}
   catch(e){ o.textContent=String(e); o.className='log err';}
+};
+document.getElementById('btn_news').onclick = async ()=>{
+  const o=$('news_out'); o.textContent='…';
+  try{ const j=await api('/api/news', {symbol:$('n_sym').value}); o.textContent=JSON.stringify(j.news,null,2); o.className='log ok';}
+  catch(e){ o.textContent=String(e); o.className='log err';}
+};
+document.getElementById('btn_dart').onclick = async ()=>{
+  const o=$('news_out'); o.textContent='…';
+  try{
+    const j=await api('/api/dart', {symbol:$('n_sym').value, dart_api_key:$('dart_key').value});
+    o.textContent=JSON.stringify(j.disclosures,null,2); o.className='log ok';
+  }catch(e){ o.textContent=String(e); o.className='log err';}
 };
 document.getElementById('btn_ccld').onclick = async ()=>{
   const o=$('ccld_out'); o.textContent='…';

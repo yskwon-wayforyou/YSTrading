@@ -2,6 +2,8 @@
 
 > **문서 역할**: 메뉴·화면 러프(와이어)·데이터 Tier(A/B/C) 매핑·설정 네임스페이스 초안. 구현은 단계(Phase)별로 `doc/01`, `doc/03`, `doc/06`과 함께 갱신한다.
 
+에이전트 순서·IA·시각 스펙·테스트 매트릭스는 각각 [AGENTS-ORCHESTRATION-ko.md](AGENTS-ORCHESTRATION-ko.md), [25-shinhan-ref-hts-ia-requirements-ko.md](25-shinhan-ref-hts-ia-requirements-ko.md), [26-ui-visual-spec-modern-fintech-ko.md](26-ui-visual-spec-modern-fintech-ko.md), [27-test-matrix-hts-features-ko.md](27-test-matrix-hts-features-ko.md)를 본다.
+
 ## 1. 범위·면책
 
 - 본 앱은 증권사 **전용 HTS와 기능·지연·실시간 성능을 100% 보장하지 않는다.**
@@ -14,6 +16,9 @@
 파일(F)
   ├── 연결 테스트 (토큰)          [Tier_A · 구현: Quick 패널 동일]
   └── 종료
+
+화면(V)  [탭형 셸 전용 · doc/25 IA 정렬]
+  ├── 현황 / 종목·시세 / 차트 / 매매·주문 / 뉴스·공시 / 거래·손익 / 매매 고도화
 
 환경(O)
   ├── 설정… (자격·시작 프로필·볼트) [기존 SettingsDialog]

@@ -1,4 +1,4 @@
-"""모의/실전 자격증명 분리 편집 및 시작 프로필 설정."""
+"""모의/실전 로그인 정보 분리 편집 및 시작 투자 구분 설정."""
 
 from __future__ import annotations
 
@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from gui_desktop.gui_settings import load_gui_settings, persist_account_fields, save_startup_profile_kind
 from kis_core.config import (
     DEFAULT_KIS_LIVE_BASE_URL_STR,
     DEFAULT_KIS_PAPER_BASE_URL_STR,
@@ -59,7 +60,7 @@ class SettingsDialog(QDialog):
         seed_from_main: dict[str, dict[str, str]] | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("설정 — 모의/실전 및 자격증명")
+        self.setWindowTitle("설정 — 계좌·로그인 정보")
         self._result_startup: str = ProfileKind.PAPER.value
 
         vd: dict[str, Any] = dict(seed_vault_doc or {})
@@ -83,10 +84,10 @@ class SettingsDialog(QDialog):
 
         root = QVBoxLayout(self)
 
-        g0 = QGroupBox("앱 시작 시 활성 프로필 (재시작 후에도 유지)")
+        g0 = QGroupBox("앱 시작 시 사용할 투자 구분 (재시작 후에도 유지)")
         h0 = QHBoxLayout(g0)
-        self._rb_paper = QRadioButton("모의투자 (paper)")
-        self._rb_live = QRadioButton("실전투자 (live)")
+        self._rb_paper = QRadioButton("모의투자")
+        self._rb_live = QRadioButton("실전투자")
         bg = QButtonGroup(self)
         bg.addButton(self._rb_paper)
         bg.addButton(self._rb_live)
@@ -98,6 +99,17 @@ class SettingsDialog(QDialog):
         h0.addWidget(self._rb_live)
         root.addWidget(g0)
 
+        gs_acc = load_gui_settings()
+        g_acc = QGroupBox("내 계좌 (잔고·주문에 사용)")
+        f_acc = QFormLayout(g_acc)
+        self._cano = QLineEdit(gs_acc.account_cano)
+        self._cano.setPlaceholderText("8자리 숫자 예: 12345678")
+        self._prdt = QLineEdit(gs_acc.account_acnt_prdt_cd or "01")
+        self._prdt.setPlaceholderText("2자리 예: 01")
+        f_acc.addRow(QLabel("계좌번호(8자리)"), self._cano)
+        f_acc.addRow(QLabel("상품코드"), self._prdt)
+        root.addWidget(g_acc)
+
         tabs = QTabWidget()
         paper_seed = _kind_block(vd, ProfileKind.PAPER.value, DEFAULT_KIS_PAPER_BASE_URL_STR)
         self._paper_url = QLineEdit(paper_seed["base_url"])
@@ -108,9 +120,9 @@ class SettingsDialog(QDialog):
 
         w_p = QWidget()
         f_p = QFormLayout(w_p)
-        f_p.addRow(QLabel("REST 베이스 URL"), self._paper_url)
-        f_p.addRow(QLabel("App Key (모의)"), self._paper_key)
-        f_p.addRow(QLabel("App Secret (모의)"), self._paper_sec)
+        f_p.addRow(QLabel("서버 주소(URL)"), self._paper_url)
+        f_p.addRow(QLabel("앱 키 (모의)"), self._paper_key)
+        f_p.addRow(QLabel("앱 시크릿(App Secret, 계좌 비밀번호 아님)"), self._paper_sec)
         tabs.addTab(w_p, "모의투자")
 
         lk = _kind_block(vd, ProfileKind.LIVE.value, DEFAULT_KIS_LIVE_BASE_URL_STR)
@@ -122,17 +134,17 @@ class SettingsDialog(QDialog):
 
         w_l = QWidget()
         f_l = QFormLayout(w_l)
-        f_l.addRow(QLabel("REST 베이스 URL"), self._live_url)
-        f_l.addRow(QLabel("App Key (실전)"), self._live_key)
-        f_l.addRow(QLabel("App Secret (실전)"), self._live_sec)
+        f_l.addRow(QLabel("서버 주소(URL)"), self._live_url)
+        f_l.addRow(QLabel("앱 키 (실전)"), self._live_key)
+        f_l.addRow(QLabel("앱 시크릿(App Secret, 계좌 비밀번호 아님)"), self._live_sec)
         tabs.addTab(w_l, "실전투자")
 
         root.addWidget(tabs)
 
         hint = QLabel(
-            "확인 시 모의·실전 키가 서로 분리된 상태로 암호화 볼트에 함께 저장됩니다 "
-            "(환경변수 AST_KIS_VAULT_KEY 필요).\n"
-            "기본 저장 위치: ~/.auto_stock_trading/kis_vault.enc"
+            "「확인」을 누르면 계좌번호·상품코드·시작할 모드(모의/실전)는 항상 저장됩니다.\n"
+            "모의·실전 앱 키·앱 시크릿을 모두 입력하고, PC에 암호 보안키가 설정된 경우에만 "
+            "로그인 정보가 암호 파일로 함께 저장됩니다."
         )
         hint.setWordWrap(True)
         root.addWidget(hint)
@@ -146,57 +158,64 @@ class SettingsDialog(QDialog):
         return self._result_startup
 
     def _on_accept(self) -> None:
+        cano = self._cano.text().strip()
+        prdt = self._prdt.text().strip() or "01"
+        persist_account_fields(cano=cano, acnt_prdt_cd=prdt)
+
+        self._result_startup = ProfileKind.LIVE.value if self._rb_live.isChecked() else ProfileKind.PAPER.value
+        save_startup_profile_kind(self._result_startup)
+
         pk = self._paper_key.text().strip()
         ps = self._paper_sec.text().strip()
         lk = self._live_key.text().strip()
         ls = self._live_sec.text().strip()
+        partial = bool(pk or ps or lk or ls)
+        all_creds = bool(pk and ps and lk and ls)
+        vault_key_ok = bool(os.environ.get("AST_KIS_VAULT_KEY", "").strip())
 
-        if not pk or not ps or not lk or not ls:
+        if all_creds and vault_key_ok:
+            pu = self._paper_url.text().strip() or DEFAULT_KIS_PAPER_BASE_URL_STR
+            lu = self._live_url.text().strip() or DEFAULT_KIS_LIVE_BASE_URL_STR
+            paper_block = {"app_key": pk, "app_secret": ps, "base_url": pu}
+            live_block = {"app_key": lk, "app_secret": ls, "base_url": lu}
+            merged: dict[str, Any] = {
+                "schema": 1,
+                ProfileKind.PAPER.value: dict(paper_block),
+                ProfileKind.LIVE.value: dict(live_block),
+            }
+            try:
+                uvp = user_kis_vault_path()
+                rv = resolve_vault_path()
+                source = uvp if uvp.is_file() else rv
+                if source is not None and source.is_file():
+                    old = load_kis_vault(source)
+                    if isinstance(old, dict):
+                        deep_merge_vault(old, merged)
+                        merged = old
+                        merged.setdefault("schema", 1)
+                merged[ProfileKind.PAPER.value] = dict(paper_block)
+                merged[ProfileKind.LIVE.value] = dict(live_block)
+                write_kis_vault(merged, user_kis_vault_path())
+            except KisVaultError as e:
+                QMessageBox.critical(self, "저장 오류", str(e))
+                return
+            QMessageBox.information(self, "저장", "계좌·모드와 암호 저장 파일을 갱신했습니다.")
+        elif all_creds and not vault_key_ok:
             QMessageBox.warning(
                 self,
-                "입력",
-                "모의·실전 각각 App Key / App Secret 전부 입력해야 합니다.",
+                "저장 안내",
+                "로그인 정보는 모두 적었지만, 암호 보안키가 없어 암호 파일에는 넣지 않았습니다.\n"
+                "계좌와 시작 모드만 저장했습니다.",
             )
-            return
-
-        pu = self._paper_url.text().strip() or DEFAULT_KIS_PAPER_BASE_URL_STR
-        lu = self._live_url.text().strip() or DEFAULT_KIS_LIVE_BASE_URL_STR
-
-        if not os.environ.get("AST_KIS_VAULT_KEY"):
-            QMessageBox.critical(
+        elif partial and not all_creds:
+            QMessageBox.warning(
                 self,
-                "암호화 키 없음",
-                "볼트 저장을 위해 환경변수 AST_KIS_VAULT_KEY 가 필요합니다.",
+                "저장 안내",
+                "키 입력이 덜 되어 암호 파일에는 저장하지 않았습니다.\n계좌·시작 모드만 저장했습니다.",
             )
-            return
+        else:
+            QMessageBox.information(self, "저장", "계좌·시작 투자 구분을 저장했습니다.")
 
-        paper_block = {"app_key": pk, "app_secret": ps, "base_url": pu}
-        live_block = {"app_key": lk, "app_secret": ls, "base_url": lu}
-        merged: dict[str, Any] = {
-            "schema": 1,
-            ProfileKind.PAPER.value: dict(paper_block),
-            ProfileKind.LIVE.value: dict(live_block),
-        }
-
-        try:
-            uvp = user_kis_vault_path()
-            rv = resolve_vault_path()
-            source = uvp if uvp.is_file() else rv
-            if source is not None and source.is_file():
-                old = load_kis_vault(source)
-                if isinstance(old, dict):
-                    deep_merge_vault(old, merged)
-                    merged = old
-                    merged.setdefault("schema", 1)
-            merged[ProfileKind.PAPER.value] = paper_block
-            merged[ProfileKind.LIVE.value] = live_block
-            write_kis_vault(merged, user_kis_vault_path())
-        except KisVaultError as e:
-            QMessageBox.critical(self, "볼트", str(e))
-            return
-
-        self._result_startup = ProfileKind.LIVE.value if self._rb_live.isChecked() else ProfileKind.PAPER.value
-        QMessageBox.information(self, "저장", "설정 및 암호화 볼트를 저장했습니다.")
         self.accept()
 
 

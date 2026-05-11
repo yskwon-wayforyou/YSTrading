@@ -1,0 +1,68 @@
+{
+  "created_at": "2026-05-11T22:43:49+0900",
+  "profile_kind": "paper",
+  "account": "****",
+  "acnt_prdt_cd": "01",
+  "symbol": "005930 (삼성전자)",
+  "steps": [
+    {
+      "name": "종목명 검색",
+      "status": "동작함",
+      "detail": "005930 (삼성전자)",
+      "data": null
+    },
+    {
+      "name": "증권사 연결",
+      "status": "동작함",
+      "detail": "access token 발급 성공",
+      "data": {
+        "status": "동작함",
+        "detail": "access token 발급 성공"
+      }
+    },
+    {
+      "name": "시세 조회",
+      "status": "동작함",
+      "detail": "005930 (삼성전자) 시세 조회 성공",
+      "data": {
+        "status": "동작함",
+        "detail": "005930 (삼성전자) 시세 조회 성공",
+        "price": 285500
+      }
+    },
+    {
+      "name": "잔고 조회",
+      "status": "계정 조건 오류",
+      "detail": "저장된 계좌번호가 8자리 숫자가 아니어서 계좌 API는 실행하지 않음",
+      "data": null
+    },
+    {
+      "name": "모의 주문",
+      "status": "계정 조건 오류",
+      "detail": "저장된 계좌번호가 8자리 숫자가 아니어서 계좌 API는 실행하지 않음",
+      "data": null
+    },
+    {
+      "name": "주문·체결 조회",
+      "status": "계정 조건 오류",
+      "detail": "저장된 계좌번호가 8자리 숫자가 아니어서 계좌 API는 실행하지 않음",
+      "data": null
+    },
+    {
+      "name": "DART 공시",
+      "status": "동작함",
+      "detail": "최근 공시 조회 성공",
+      "data": {
+        "count": 30
+      }
+    },
+    {
+      "name": "뉴스 조회",
+      "status": "동작함",
+      "detail": "종목 뉴스 조회 성공",
+      "data": {
+        "count": 30
+      }
+    }
+  ]
+}

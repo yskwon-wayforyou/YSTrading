@@ -1,4 +1,4 @@
-"""Tier_C: 로컬 `seed_closes.json`(ML 데모) 기반 간이 시계열 차트."""
+"""추세 시각화: (1) 연동 종목 + seed_closes Tier_C · (2) 코스피/코스닥 지수 스냅샷 누적선."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from gui_desktop.gui_settings import load_gui_settings
 
@@ -32,6 +32,54 @@ def _load_closes(artifact_root: Path) -> list[float] | None:
         return None
 
 
+def _chunk_means(values: list[float], chunk: int) -> list[float]:
+    if chunk <= 1 or not values:
+        return values
+    out: list[float] = []
+    for i in range(0, len(values), chunk):
+        window = values[i : i + chunk]
+        out.append(sum(window) / len(window))
+    return out
+
+
+def _minute_sim_interp(segment: list[float]) -> list[float]:
+    if len(segment) < 2:
+        return segment
+    out: list[float] = []
+    steps = 12
+    for i in range(len(segment) - 1):
+        a, b = segment[i], segment[i + 1]
+        for s in range(steps):
+            t = s / steps
+            out.append(a * (1 - t) + b * t)
+    out.append(segment[-1])
+    return out[-2000:] if len(out) > 2000 else out
+
+
+def _series_for_ui_timeframe(full: list[float], label: str, *, kind: str) -> tuple[list[float], str]:
+    """kind: ``stock`` | ``index`` — 범례 접미 문구 구분."""
+
+    if kind == "index":
+        suffix = "(공개 지수 요약)"
+    else:
+        suffix = "(참고용 종가)"
+    if label.startswith("일"):
+        tail = full[-780:]
+        return tail, suffix
+    if label.startswith("주"):
+        base = full[-3640:] if len(full) > 3640 else full
+        agg = _chunk_means(base, 5)[-780:]
+        return agg, suffix + " → 5구간 평균"
+    if label.startswith("월"):
+        base = full[-6000:] if len(full) > 6000 else full
+        agg = _chunk_means(base, 21)[-360:]
+        return agg, suffix + " → 21구간 평균"
+    if label.startswith("분"):
+        seg = full[-480:] if len(full) > 480 else full
+        return _minute_sim_interp(seg), suffix + " → 분 단위 시뮬(선형)"
+    return full[-520:], suffix
+
+
 def _ma(values: list[float], period: int) -> list[float | None]:
     out: list[float | None] = []
     for i in range(len(values)):
@@ -43,6 +91,23 @@ def _ma(values: list[float], period: int) -> list[float | None]:
     return out
 
 
+def _refresh_index_samples(code: str) -> list[float]:
+    from gui_desktop.market_index_history import get_index_series, record_index_snapshot
+    from gui_desktop.markets_snapshot import fetch_naver_kospi_kosdaq_indices
+
+    try:
+        snap = fetch_naver_kospi_kosdaq_indices()
+        record_index_snapshot(snap)
+    except Exception:
+        pass
+    raw = get_index_series(code)
+    if len(raw) >= 2:
+        return raw
+    if len(raw) == 1:
+        return [raw[0], raw[0]]
+    return []
+
+
 class ChartPanel(QWidget):
     def __init__(self, quick: TradingQuickPanel, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -50,15 +115,56 @@ class ChartPanel(QWidget):
         self._lazy_initialized = False
         outer = QVBoxLayout(self)
 
-        lbl = QLabel(
-            "데이터 소스 배지: Tier_C (로컬 seed_closes.json) — 증시 실시간과 불일치할 수 있음",
+        self._sym_link_lbl = QLabel()
+        self._sym_link_lbl.setWordWrap(True)
+        self._update_sym_link_text()
+        quick.sym.textChanged.connect(lambda _t: self._update_sym_link_text())
+        outer.addWidget(self._sym_link_lbl)
+
+        tgt = QHBoxLayout()
+        tgt.addWidget(QLabel("차트 대상"))
+        self.cb_chart_target = QComboBox()
+        self.cb_chart_target.addItems(
+            [
+                "선택 종목 — 연습·참고용 추세",
+                "코스피 지수 — 공개 요약",
+                "코스닥 지수 — 공개 요약",
+            ],
         )
-        lbl.setWordWrap(True)
-        outer.addWidget(lbl)
+        self.cb_chart_target.setToolTip(
+            "종목은 매매 탭에서 고른 종목과 맞춥니다. 지수는 공개 웹 정보를 간격마다 받아 만든 참고선입니다.",
+        )
+        self.cb_chart_target.currentIndexChanged.connect(lambda _i: self._lazy_refresh_after_init())
+        tgt.addWidget(self.cb_chart_target)
+        tgt.addStretch(1)
+        outer.addLayout(tgt)
+
+        self._tier_badge = QLabel(
+            "<small>"
+            "종목 곡선은 학습·참고용 예시 데이터, 지수 곡선은 공개 요약 정보입니다. "
+            "실시간 매매판단 전용 차트가 아닙니다."
+            "</small>",
+        )
+        self._tier_badge.setWordWrap(True)
+        outer.addWidget(self._tier_badge)
+
+        tf_row = QHBoxLayout()
+        tf_row.addWidget(QLabel("차트 구간"))
+        self.cb_tf = QComboBox()
+        self.cb_tf.addItems(["일", "주", "월", "분(참고)", "초(준비 중)"])
+        m = self.cb_tf.model()
+        it = m.item(self.cb_tf.count() - 1)
+        if it is not None:
+            it.setEnabled(False)
+        self.cb_tf.setToolTip("‘초’ 단위 실시간 봉은 아직 제공하지 않습니다.")
+        self.cb_tf.currentIndexChanged.connect(lambda _idx: self._lazy_refresh_after_init())
+        tf_row.addWidget(self.cb_tf)
+        tf_row.addStretch(1)
+        outer.addLayout(tf_row)
 
         ctr = QHBoxLayout()
         _per = load_gui_settings().hts_chart_ma_period
-        self.cb_ma = QCheckBox(f"단순 MA (기본 {_per}) 표시")
+        self.cb_ma = QCheckBox(f"단순 이동평균 (기본 {_per})")
         self.cb_ma.setChecked(load_gui_settings().hts_chart_show_ma)
         self.cb_ma.stateChanged.connect(self._lazy_refresh_after_init)
         ctr.addWidget(self.cb_ma)
@@ -71,7 +177,16 @@ class ChartPanel(QWidget):
 
         quick.artifact_dir.textChanged.connect(lambda _t: self._lazy_refresh_after_init())
         self._chart_layout.addWidget(
-            QLabel("차트는「차트」탭 선택 시 초기화됩니다 (QtCharts·헤드리스 충돌 방지)."),
+            QLabel(
+                "이 영역은 위쪽 종목 시세와 함께 쓰이며,\n「종목 조회」 화면으로 처음 올 때 그려집니다.",
+            ),
+        )
+
+    def _update_sym_link_text(self) -> None:
+        s = self._quick.sym.text().strip()
+        self._sym_link_lbl.setText(
+            "매매·주문 탭과 맞추는 <b>종목</b>: "
+            + (f"<b>{s}</b>" if s else "— (<i>먼저 매매 탭에서 종목을 정하세요.</i>)"),
         )
 
     def lazy_init_when_shown_first_time(self) -> None:
@@ -114,24 +229,76 @@ class ChartPanel(QWidget):
 
     def _refresh_chart(self) -> None:
         self._clear_host()
-        root = Path(self._quick.artifact_dir.text().strip() or "").expanduser()
-        closes = _load_closes(root)
-        if not closes:
-            self._chart_layout.addWidget(
-                QLabel("seed_closes.json 이 없습니다. ML 데모 학습 또는 직접 JSON 배열(double) 저장."),
-            )
-            return
+        idx = self.cb_chart_target.currentIndex()
+        tf_label = self.cb_tf.currentText()
 
+        if idx == 0:
+            root = Path(self._quick.artifact_dir.text().strip() or "").expanduser()
+            closes = _load_closes(root)
+            if not closes:
+                self._chart_layout.addWidget(
+                    QLabel(
+                        "<b>종목 추세를 그릴 참고 데이터가 없습니다.</b><br/>"
+                        "「전략/자동매매 준비」 탭에서 예시 학습을 한 번 실행하거나, "
+                        "아래 차트 대상에서 <b>코스피·코스닥</b>을 고르세요.",
+                    ),
+                )
+                return
+            kind = "stock"
+            agg, suf = _series_for_ui_timeframe(closes, tf_label, kind=kind)
+            caption = QLabel(
+                f"<b>종목 {self._quick.sym.text().strip() or '?'} 추세</b> — 구간 <b>{tf_label}</b> {suf}",
+            )
+            legend = f"참고({tf_label})"
+        elif idx == 1:
+            kind = "index"
+            pts = _refresh_index_samples("KOSPI")
+            if len(pts) < 2:
+                self._chart_layout.addWidget(
+                    QLabel(
+                        "<b>코스피 곡선을 만들 데이터가 부족합니다.</b><br/>"
+                        "네트워크 연결 확인 후 차트 새로 고침(탭 재입장) 또는 잠시 뒤 다시 조회해 보세요.",
+                    ),
+                )
+                return
+            agg, suf = _series_for_ui_timeframe(pts, tf_label, kind=kind)
+            caption = QLabel(f"<b>코스피</b> — 구간 <b>{tf_label}</b> {suf}")
+            legend = "KOSPI"
+        else:
+            kind = "index"
+            pts = _refresh_index_samples("KOSDAQ")
+            if len(pts) < 2:
+                self._chart_layout.addWidget(
+                    QLabel(
+                        "<b>코스닥 곡선을 만들 데이터가 부족합니다.</b><br/>네트워크·방화벽 확인 후 재시도하세요.",
+                    ),
+                )
+                return
+            agg, suf = _series_for_ui_timeframe(pts, tf_label, kind=kind)
+            caption = QLabel(f"<b>코스닥</b> — 구간 <b>{tf_label}</b> {suf}")
+            legend = "KOSDAQ"
+
+        caption.setWordWrap(True)
+        self._chart_layout.addWidget(caption)
+
+        tail = agg[-520:] if len(agg) > 520 else agg
+        self._paint_series(tail, agg, legend, tf_label)
+
+    def _paint_series(self, tail: list[float], agg_full: list[float], legend_short: str, tf_label: str) -> None:
         if self._QTCH is None:
-            tail = closes[-120:]
-            lo, hi = min(tail), max(tail)
+            viz = agg_full[-160:] if len(agg_full) > 160 else agg_full
+            if len(viz) < 2:
+                self._chart_layout.addWidget(QLabel("표시할 점이 너무 적습니다."))
+                return
+            lo, hi = min(viz), max(viz)
             span = max(hi - lo, 1e-9)
-            bar = "".join(["▁▂▃▄▅▆▇█"[min(7, int((x - lo) / span * 7))] for x in tail])
-            self._chart_layout.addWidget(QLabel("QtCharts 미탑재 또는 import 실패 — ASCII 스파크라인"))
+            bar = "".join(["▁▂▃▄▅▆▇█"[min(7, int((x - lo) / span * 7))] for x in viz])
+            self._chart_layout.addWidget(QLabel("간단 문자로 본 추세 (고급 차트는 환경 옵션에서 켤 수 있음)"))
             self._chart_layout.addWidget(QLabel(bar))
             if self.cb_ma.isChecked():
-                ma = _ma(closes, self._hts_chart_ma_period())
-                ma_tail = [x for x in ma[-120:] if x is not None]
+                ma = _ma(agg_full, self._hts_chart_ma_period())
+                ma_tail_raw = ma[-160:] if len(ma) > 160 else ma
+                ma_tail = [x for x in ma_tail_raw if x is not None]
                 if ma_tail:
                     lo2, hi2 = min(ma_tail), max(ma_tail)
                     span2 = max(hi2 - lo2, 1e-9)
@@ -144,8 +311,8 @@ class ChartPanel(QWidget):
 
         QtCharts = self._QTCH
         series_price = QtCharts.QLineSeries()
-        series_price.setName("종가(seed)")
-        for i, v in enumerate(closes[-520:]):
+        series_price.setName(f"{legend_short} ({tf_label})")
+        for i, v in enumerate(tail):
             series_price.append(QPointF(float(i), v))
 
         chart = QtCharts.QChart()
@@ -158,17 +325,16 @@ class ChartPanel(QWidget):
         series_price.attachAxis(axis_x)
         series_price.attachAxis(axis_y)
 
-        tail = closes[-520:]
         axis_x.setRange(0, float(max(len(tail) - 1, 0)))
         ymin, ymax = min(tail), max(tail)
-        pad = max((ymax - ymin) * 0.05, 1.0)
+        pad = max((ymax - ymin) * 0.05, 1e-3)
         axis_y.setRange(ymin - pad, ymax + pad)
 
         if self.cb_ma.isChecked():
-            mas = _ma(closes, self._hts_chart_ma_period())
+            mas = _ma(agg_full, self._hts_chart_ma_period())
             s_ma = QtCharts.QLineSeries()
             s_ma.setName(f"MA{self._hts_chart_ma_period()}")
-            start = len(closes) - len(tail)
+            start = len(agg_full) - len(tail)
             for i, v in enumerate(mas[start:]):
                 if v is None:
                     continue

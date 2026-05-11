@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QMessageBox
 from gui.test_helpers import (
     fill_live_profile_fields,
     fill_paper_profile_fields,
+    fill_valid_cano_for_orders,
     recent_event_types,
 )
 from kis_core.config import DEFAULT_KIS_LIVE_BASE_URL_STR, DEFAULT_KIS_PAPER_BASE_URL_STR
@@ -81,6 +82,7 @@ def test_scenario_paper_buy_order_qt_click(main_window, qtbot, monkeypatch) -> N
     order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_paper_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     main_window.sym.setText("005930")
     main_window.qty.setText("1")
     main_window.px.setText("70000")

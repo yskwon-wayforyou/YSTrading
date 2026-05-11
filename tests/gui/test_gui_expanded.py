@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QDialog, QMessageBox
 from gui.test_helpers import (
     fill_live_profile_fields,
     fill_paper_profile_fields,
+    fill_valid_cano_for_orders,
     recent_event_types,
     wait_for_log_event,
 )
@@ -85,6 +86,7 @@ def test_order_paper_buy_uses_paper_buy_tr(main_window, qtbot, monkeypatch) -> N
     order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_paper_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     qtbot.mouseClick(main_window.btn_buy, Qt.MouseButton.LeftButton)
 
     qtbot.waitUntil(lambda: order.called, timeout=5000)
@@ -102,6 +104,7 @@ def test_scenario_paper_sell_order_uses_correct_tr(main_window, qtbot, monkeypat
     order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_paper_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     qtbot.mouseClick(main_window.btn_sell, Qt.MouseButton.LeftButton)
 
     qtbot.waitUntil(lambda: order.called, timeout=5000)
@@ -121,6 +124,7 @@ def test_scenario_live_buy_order_confirmed_uses_buy_tr(main_window, qtbot, monke
     order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_live_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     qtbot.mouseClick(main_window.btn_buy, Qt.MouseButton.LeftButton)
 
     qtbot.waitUntil(lambda: order.called, timeout=5000)
@@ -139,6 +143,7 @@ def test_scenario_live_sell_order_confirmed_uses_sell_tr(main_window, qtbot, mon
     order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_live_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     qtbot.mouseClick(main_window.btn_sell, Qt.MouseButton.LeftButton)
 
     qtbot.waitUntil(lambda: order.called, timeout=5000)
@@ -157,6 +162,7 @@ def test_scenario_live_sell_user_denies_no_http(main_window, qtbot, monkeypatch)
     order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_live_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     qtbot.mouseClick(main_window.btn_sell, Qt.MouseButton.LeftButton)
     qtbot.wait(300)
     assert not order.called
@@ -235,6 +241,7 @@ def test_abnormal_order_rt_cd_raises(main_window, qtbot, monkeypatch) -> None:
     respx.post(ord_re).mock(return_value=httpx.Response(200, json={"rt_cd": "1", "msg1": "ord_fail"}))
 
     fill_paper_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     qtbot.mouseClick(main_window.btn_buy, Qt.MouseButton.LeftButton)
     qtbot.wait(800)
 
@@ -244,15 +251,15 @@ def test_abnormal_order_rt_cd_raises(main_window, qtbot, monkeypatch) -> None:
 
 
 def test_ui_profile_combo_live_updates_banner(main_window, qtbot) -> None:
-    main_window.profile.setCurrentText(ProfileKind.LIVE.value)
+    main_window.set_profile_kind(ProfileKind.LIVE.value)
     qtbot.wait(50)
     assert "실계좌" in main_window._banner.text()
 
 
 def test_ui_profile_combo_paper_updates_banner(main_window, qtbot) -> None:
-    main_window.profile.setCurrentText(ProfileKind.LIVE.value)
+    main_window.set_profile_kind(ProfileKind.LIVE.value)
     qtbot.wait(50)
-    main_window.profile.setCurrentText(ProfileKind.PAPER.value)
+    main_window.set_profile_kind(ProfileKind.PAPER.value)
     qtbot.wait(50)
     assert "모의투자" in main_window._banner.text()
 
@@ -381,7 +388,7 @@ def test_scenario_main_open_settings_persists_startup_profile(
     qtbot.wait(200)
 
     assert load_gui_settings().startup_profile_kind == ProfileKind.LIVE.value
-    assert main_window.profile.currentText() == ProfileKind.LIVE.value
+    assert main_window.current_profile_kind() == ProfileKind.LIVE.value
 
 
 def test_train_demo_without_ml_shows_warning(main_window, qtbot, monkeypatch) -> None:
@@ -398,7 +405,7 @@ def test_train_demo_without_ml_shows_warning(main_window, qtbot, monkeypatch) ->
         qtbot.mouseClick(main_window.btn_train_demo, Qt.MouseButton.LeftButton)
         qtbot.wait(500)
         big = "".join(warns)
-        assert "scikit" in big.lower() or "ml" in big.lower() or "pip" in big.lower()
+        assert "scikit" in big.lower() or "ml" in big.lower() or "pip" in big.lower() or "설치" in big or "학습" in big
     else:
         pytest.skip("sklearn installed; use local_full_gui train test instead")
 

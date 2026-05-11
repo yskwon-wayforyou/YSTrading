@@ -6,11 +6,12 @@
 
 - KIS 연결 확인
 - 통합잔고 조회
-- REST 현재가 조회
+- 종목명/코드 기반 현재가 조회
+- 종목 뉴스·DART 공시 조회
 - 지정가 매수·매도 요청(실전 프로필은 확인 필요)
 - 당일/기간 주문·체결 조회
-- Fernet 키·paper/live 앱키 볼트 저장/로드
-- 활동 로그 조회·JSONL 내보내기
+- Fernet 키·모의/실전 앱키 볼트 저장/로드
+- 진단 기록 조회·JSONL 내보내기
 
 비포함 범위:
 
@@ -24,13 +25,13 @@
 
 ## 로컬 (선택)
 
-JDK 17, Android SDK 필요. 레포의 `gradle wrapper` 미포함 상태에서 CI는 Gradle 8.x를 설치해 빌드합니다. 로컬에서 동일하게 하려면:
+JDK 17, Android SDK 필요. 로컬에서 동일하게 하려면:
 
 ```bash
 # SDK ANDROID_HOME 설정 후
 echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-gradle testDebugUnitTest -PversionName=0.1.x
-gradle assembleDebug -PversionName=0.1.x
+./gradlew testDebugUnitTest -PversionName=0.1.x
+./gradlew assembleDebug -PversionName=0.1.x
 ```
 
 자세한 위험 요약은 [doc/09-distribution-deliverables.md](../../doc/09-distribution-deliverables.md)·[doc/10-operational-notes-ko.md](../../doc/10-operational-notes-ko.md).
