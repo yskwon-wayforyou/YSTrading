@@ -1,9 +1,8 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import Enum
 from urllib.parse import urlparse
-
-from pydantic import BaseModel, Field, HttpUrl
 
 from kis_core.errors import ProfileMismatchError
 
@@ -22,15 +21,31 @@ DEFAULT_KIS_PAPER_BASE_URL_STR = "https://openapivts.koreainvestment.com:29443"
 DEFAULT_KIS_LIVE_BASE_URL_STR = "https://openapi.koreainvestment.com:9443"
 
 
-class KisProfile(BaseModel):
+def _normalize_base_url(raw: str) -> str:
+    s = str(raw).strip().rstrip("/")
+    if not s:
+        raise ValueError("base_url must not be empty")
+    p = urlparse(s)
+    if p.scheme not in ("http", "https") or not p.netloc:
+        raise ValueError(f"invalid base URL: {raw!r}")
+    return s
+
+
+@dataclass
+class KisProfile:
     """Single bundle of endpoints + credentials for one environment."""
 
     kind: ProfileKind
-    base_url: HttpUrl = Field(description="REST base URL only, without path")
-    app_key: str = Field(min_length=1)
-    app_secret: str = Field(min_length=1)
+    base_url: str
+    app_key: str
+    app_secret: str
 
-    model_config = {"frozen": False}
+    def __post_init__(self) -> None:
+        if isinstance(self.kind, str):
+            self.kind = ProfileKind(self.kind)
+        self.base_url = _normalize_base_url(self.base_url)
+        if not str(self.app_key).strip() or not str(self.app_secret).strip():
+            raise ValueError("app_key and app_secret are required")
 
     def validate_host_alignment(self, *, relaxed: bool = False) -> None:
         """Ensure paper profile is not pointed at documented live REST host (and converse).
@@ -44,7 +59,6 @@ class KisProfile(BaseModel):
             if host == _LIVE_REST_HOST:
                 raise ProfileMismatchError(f"paper profile must not use live REST host {_LIVE_REST_HOST}")
             if host and host not in {_PAPER_REST_HOST, "localhost", "127.0.0.1"} and not host.endswith(".test"):
-                # allow only known paper + local dev; others need relaxed=True
                 pass
         elif self.kind == ProfileKind.LIVE:
             if host == _PAPER_REST_HOST:

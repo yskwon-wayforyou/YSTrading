@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from kis_core.errors import ValidationError
 
 
 class OrderSide(str, Enum):
@@ -10,10 +12,23 @@ class OrderSide(str, Enum):
     SELL = "sell"
 
 
-class StockOrderIntent(BaseModel):
+@dataclass
+class StockOrderIntent:
     """Normalized domestic cash order intent (minimal fields — extend per KIS docs)."""
 
-    symbol: str = Field(min_length=6, max_length=12, pattern=r"^[0-9]+$")
-    quantity: int = Field(gt=0)
-    limit_price: int = Field(gt=0, description="KRW integer price hook / limit")
-    client_order_id: str | None = Field(default=None, max_length=64)
+    symbol: str
+    quantity: int
+    limit_price: int
+    client_order_id: str | None = None
+
+    def __post_init__(self) -> None:
+        s = self.symbol.strip()
+        if not re.fullmatch(r"[0-9]{6,12}", s):
+            raise ValidationError("symbol must be 6–12 digits (domestic code)")
+        self.symbol = s
+        if self.quantity <= 0:
+            raise ValidationError("quantity must be > 0")
+        if self.limit_price <= 0:
+            raise ValidationError("limit_price must be > 0")
+        if self.client_order_id is not None and len(self.client_order_id) > 64:
+            raise ValidationError("client_order_id too long (max 64)")

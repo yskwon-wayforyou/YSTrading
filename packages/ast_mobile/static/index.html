@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+  <title>KIS Trader</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; background:#0f1419; color:#e6edf3; }
+    body { margin:0; padding:12px; font-size:15px; }
+    h1 { font-size:1.1rem; margin:0 0 8px; }
+    nav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    nav button {
+      border:1px solid #30363d; background:#161b22; color:#e6edf3;
+      border-radius:8px; padding:8px 12px; font:inherit;
+    }
+    nav button.on { background:#238636; border-color:#238636; }
+    section { display:none; border:1px solid #30363d; border-radius:10px; padding:12px; margin-bottom:12px; background:#161b22; }
+    section.active { display:block; }
+    label { display:block; margin:8px 0 2px; color:#8b949e; font-size:0.85rem; }
+    input, select, textarea {
+      width:100%; box-sizing:border-box; padding:8px; border-radius:6px;
+      border:1px solid #30363d; background:#0d1117; color:#e6edf3; font:inherit;
+    }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    button.action {
+      flex:1; min-width:120px; padding:10px; border-radius:8px; border:none; font:inherit;
+      background:#1f6feb; color:#fff;
+    }
+    button.danger { background:#da3633; }
+    button.neutral { background:#30363d; color:#e6edf3; }
+    pre, .log {
+      background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:10px;
+      overflow:auto; max-height:240px; white-space:pre-wrap; word-break:break-word;
+      font-size:12px;
+    }
+    .banner { padding:10px; border-radius:8px; text-align:center; font-weight:600; margin-bottom:12px; }
+    .paper { background:#163b5c; }
+    .live { background:#5c1a1a; }
+    .ok { color:#3fb950; }
+    .err { color:#f85149; }
+  </style>
+</head>
+<body>
+  <h1>KIS Trader — Android</h1>
+  <div id="banner" class="banner paper">모의투자</div>
+  <nav id="nav"></nav>
+
+  <section id="tab-trade" class="active">
+    <label>프로필</label>
+    <select id="profile_kind">
+      <option value="paper">paper (모의)</option>
+      <option value="live">live (실전)</option>
+    </select>
+    <div class="row2">
+      <div><label>계좌 CANO (8)</label><input id="cano" inputmode="numeric"/></div>
+      <div><label>상품코드 (2)</label><input id="acnt_prdt" inputmode="numeric"/></div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="action neutral" id="btn_save_sess">설정 반영</button>
+      <button type="button" class="action" id="btn_ping">연결 확인</button>
+      <button type="button" class="action" id="btn_bal">통합잔고</button>
+    </div>
+    <label>종목 / 수량 / 가격</label>
+    <div class="row2">
+      <div><input id="sym" value="005930"/></div>
+      <div><input id="qty" value="1" inputmode="numeric"/></div>
+    </div>
+    <input id="px" value="70000" inputmode="numeric"/>
+    <div class="btn-row">
+      <button type="button" class="action" id="btn_buy">매수</button>
+      <button type="button" class="action danger" id="btn_sell">매도</button>
+    </div>
+    <div id="trade_out" class="log"></div>
+  </section>
+
+  <section id="tab-quote">
+    <label>종목코드</label>
+    <input id="q_sym" value="005930"/>
+    <div class="btn-row"><button type="button" class="action" id="btn_quote">시세 조회 (REST)</button></div>
+    <div id="quote_out" class="log"></div>
+  </section>
+
+  <section id="tab-ccld">
+    <p style="color:#8b949e;font-size:0.9rem;">당일·기간 체결/미체결 (KIS 일별 주문체결)</p>
+    <div class="row2">
+      <div><label>시작 YYYYMMDD</label><input id="c_start" /></div>
+      <div><label>종료 YYYYMMDD</label><input id="c_end" /></div>
+    </div>
+    <label>CCLD_DVSN (00전체 / 01체결 / 02미체결)</label>
+    <input id="c_div" value="00"/>
+    <div class="btn-row"><button type="button" class="action" id="btn_ccld">조회</button></div>
+    <div id="ccld_out" class="log"></div>
+  </section>
+
+  <section id="tab-vault">
+    <label>Fernet 보안키 (AST_KIS_VAULT_KEY)</label>
+    <textarea id="vault_key" rows="2" placeholder="생성 후 붙여넣기"></textarea>
+    <div class="btn-row">
+      <button type="button" class="action neutral" id="btn_gen_fernet">키 생성</button>
+      <button type="button" class="action" id="btn_apply_key">키 보관·적용</button>
+    </div>
+    <hr style="border-color:#30363d;margin:16px 0"/>
+    <h3 style="margin:0 0 8px;font-size:1rem;">모의 paper</h3>
+    <label>Base URL</label><input id="p_url" placeholder="https://openapivts..."/>
+    <label>앱 키</label><input id="p_key"/>
+    <label>앱 시크릿</label><input id="p_sec" type="password"/>
+    <h3 style="margin:16px 0 8px;font-size:1rem;">실전 live</h3>
+    <label>Base URL</label><input id="l_url" placeholder="https://openapi..."/>
+    <label>앱 키</label><input id="l_key"/>
+    <label>앱 시크릿</label><input id="l_sec" type="password"/>
+    <div class="btn-row">
+      <button type="button" class="action" id="btn_vault_save">암호 볼트 저장</button>
+      <button type="button" class="action neutral" id="btn_vault_load">볼트 → 폼 로드</button>
+    </div>
+    <p id="vault_hint" class="log" style="max-height:120px;"></p>
+  </section>
+
+  <section id="tab-events">
+    <div class="btn-row">
+      <button type="button" class="action neutral" id="btn_events_refresh">새로고침</button>
+      <button type="button" class="action" id="btn_events_export">JSONL 내보내기</button>
+    </div>
+    <div id="events_out" class="log"></div>
+  </section>
+
+  <section id="tab-help">
+    <p>Windows/macOS 빌드는 PySide6 전체 HTS 탭 UI를 포함합니다. 이 APK는 <b>동일 kis_core</b>로 REST 매매·시세·볼트를 제공하며,
+      ML 학습·차트(pykrx)·웹소켓 등 무거운 데스크톱 전용 기능은 포함하지 않습니다.</p>
+    <p class="ok">실전 주문 전 confirm_live 확인 및 HTS 교차검증을 권장합니다.</p>
+  </section>
+
+<script>
+const API = '';
+const tabs = [
+  ['trade','매매·주문'],
+  ['quote','시세'],
+  ['ccld','체결조회'],
+  ['vault','설정·볼트'],
+  ['events','활동기록'],
+  ['help','도움말'],
+];
+function $(id){ return document.getElementById(id); }
+function navInit(){
+  const nav=$('nav');
+  tabs.forEach(([id,t],i)=>{
+    const b=document.createElement('button');
+    b.textContent=t; b.type='button';
+    if(i===0) b.classList.add('on');
+    b.onclick=()=>showTab(id,b);
+    nav.appendChild(b);
+  });
+}
+function showTab(name, btn){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  $('tab-'+name).classList.add('active');
+}
+async function api(path, body){
+  const opt = {method: body===undefined ? 'GET' : 'POST', headers:{}};
+  if(body!==undefined){
+    opt.headers['Content-Type']='application/json';
+    opt.body = JSON.stringify(body);
+  }
+  const r = await fetch(API+path, opt);
+  const t = await r.text();
+  let j; try{ j=JSON.parse(t);}catch(e){ throw new Error(t.slice(0,400)); }
+  if(!r.ok && j && !j.ok) throw new Error(j.error || t);
+  return j;
+}
+function todayYmd(){
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}${m}${day}`;
+}
+function setBanner(k){
+  const b=$('banner');
+  if(k==='live'){ b.textContent='실계좌 — 주문 전 HTS 등으로 교차 검증'; b.className='banner live'; }
+  else { b.textContent='모의투자'; b.className='banner paper'; }
+}
+async function loadSettings(){
+  try{
+    const s = await api('/api/settings');
+    const g = s.gui||{}; const se = s.session||{};
+    $('profile_kind').value = se.profile_kind || g.startup_profile_kind || 'paper';
+    $('cano').value = se.cano || g.account_cano || '';
+    $('acnt_prdt').value = se.acnt_prdt || g.account_acnt_prdt_cd || '01';
+    $('p_url').value = se.paper_base_url || '';
+    $('l_url').value = se.live_base_url || '';
+    setBanner($('profile_kind').value);
+    const st = await api('/api/status');
+    $('vault_hint').textContent = '볼트 파일: '+st.vault_path+' | Fernet: '+(st.fernet_configured?'설정됨':'미설정');
+  }catch(e){ console.warn(e); }
+}
+async function saveSession(){
+  await api('/api/config', {
+    profile_kind: $('profile_kind').value,
+    cano: $('cano').value,
+    acnt_prdt: $('acnt_prdt').value,
+    paper: { base_url:$('p_url').value, app_key:$('p_key').value, app_secret:$('p_sec').value },
+    live: { base_url:$('l_url').value, app_key:$('l_key').value, app_secret:$('l_sec').value },
+  });
+  setBanner($('profile_kind').value);
+  alert('저장했습니다.');
+}
+document.getElementById('btn_save_sess').onclick = saveSession;
+document.getElementById('profile_kind').onchange = ()=> setBanner($('profile_kind').value);
+
+document.getElementById('btn_ping').onclick = async ()=>{
+  const o=$('trade_out'); o.textContent='…';
+  try{ const j=await api('/api/ping'); o.textContent=JSON.stringify(j,null,2); o.className='log ok';}
+  catch(e){ o.textContent=String(e); o.className='log err';}
+};
+document.getElementById('btn_bal').onclick = async ()=>{
+  const o=$('trade_out'); o.textContent='…';
+  try{ const j=await api('/api/balance'); o.textContent=JSON.stringify(j,null,2); o.className='log ok';}
+  catch(e){ o.textContent=String(e); o.className='log err';}
+};
+document.getElementById('btn_quote').onclick = async ()=>{
+  const o=$('quote_out'); o.textContent='…';
+  try{ const j=await api('/api/quote', {symbol:$('q_sym').value}); o.textContent=JSON.stringify(j,null,2); o.className='log ok';}
+  catch(e){ o.textContent=String(e); o.className='log err';}
+};
+document.getElementById('btn_ccld').onclick = async ()=>{
+  const o=$('ccld_out'); o.textContent='…';
+  try{
+    const j=await api('/api/ccld', { start_date:$('c_start').value, end_date:$('c_end').value, ccld_dvsn:$('c_div').value });
+    o.textContent=JSON.stringify(j,null,2); o.className='log ok';
+  }catch(e){ o.textContent=String(e); o.className='log err';}
+};
+async function doOrder(side){
+  const live = $('profile_kind').value==='live';
+  if(live && !confirm('실계좌 '+side.toUpperCase()+' — 증권 시스템에 전송됩니다. 계속할까요?')) return;
+  const o=$('trade_out'); o.textContent='…';
+  try{
+    const j=await api('/api/order', {
+      side, symbol:$('sym').value, quantity: parseInt($('qty').value,10), price: parseInt($('px').value,10),
+      confirm_live: live,
+    });
+    o.textContent=JSON.stringify(j,null,2); o.className='log ok';
+  }catch(e){ o.textContent=String(e); o.className='log err';}
+}
+document.getElementById('btn_buy').onclick = ()=>doOrder('buy');
+document.getElementById('btn_sell').onclick = ()=>doOrder('sell');
+
+document.getElementById('btn_gen_fernet').onclick = async ()=>{
+  try{ const j=await api('/api/fernet/generate', {}); $('vault_key').value = j.key; alert('생성됨 — 안전한 곳에 복사해 두세요.');}
+  catch(e){ alert(String(e)); }
+};
+document.getElementById('btn_apply_key').onclick = async ()=>{
+  await api('/api/config', { vault_key: $('vault_key').value.trim() });
+  alert('보안키를 적용했습니다.');
+  loadSettings();
+};
+document.getElementById('btn_vault_save').onclick = async ()=>{
+  try{
+    await api('/api/vault/save', {
+      paper:{ base_url:$('p_url').value, app_key:$('p_key').value, app_secret:$('p_sec').value },
+      live:{ base_url:$('l_url').value, app_key:$('l_key').value, app_secret:$('l_sec').value },
+    });
+    alert('볼트 저장 완료');
+    loadSettings();
+  }catch(e){ alert(String(e)); }
+};
+document.getElementById('btn_vault_load').onclick = async ()=>{
+  try{ await api('/api/vault/load', {}); await loadSettings(); alert('볼트에서 폼으로 불러왔습니다.');}
+  catch(e){ alert(String(e)); }
+};
+
+document.getElementById('btn_events_refresh').onclick = async ()=>{
+  const o=$('events_out'); o.textContent='…';
+  try{ const j=await api('/api/events?limit=100'); o.textContent=JSON.stringify(j.events,null,2); o.className='log';}
+  catch(e){ o.textContent=String(e); o.className='log err';}
+};
+document.getElementById('btn_events_export').onclick = async ()=>{
+  try{ const j=await api('/api/events/export', {}); alert('내보내기 '+j.rows+'건\n'+j.path); }
+  catch(e){ alert(String(e)); }
+};
+
+navInit();
+$('c_start').value = todayYmd();
+$('c_end').value = todayYmd();
+loadSettings();
+</script>
+</body>
+</html>

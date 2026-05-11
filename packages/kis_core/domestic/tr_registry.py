@@ -12,6 +12,7 @@ OAUTH_TOKEN_PATH = "/oauth2/tokenP"
 INQUIRE_INTEGRATED_BALANCE_PATH = "/uapi/domestic-stock/v1/trading/inquire-balance"
 ORDER_CASH_PATH = "/uapi/domestic-stock/v1/trading/order-cash"
 INQUIRE_PRICE_PATH = "/uapi/domestic-stock/v1/quotations/inquire-price"
+INQUIRE_DAILY_CCLD_PATH = "/uapi/domestic-stock/v1/trading/inquire-daily-ccld"
 
 
 def tr_inquire_integrated_balance(kind: ProfileKind) -> str:
@@ -36,3 +37,9 @@ def tr_inquire_security_price(kind: ProfileKind) -> str:
 
 def cash_limit_tr_pair(kind: ProfileKind) -> tuple[str, str]:
     return tr_cash_limit_buy(kind), tr_cash_limit_sell(kind)
+
+
+def tr_inquire_daily_ccld(kind: ProfileKind) -> str:
+    """일별 주문체결 조회 — 모의/실 TR 분기(포털과 대조)."""
+
+    return "VTTC8001R" if kind == ProfileKind.PAPER else "TTTC8001R"

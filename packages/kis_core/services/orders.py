@@ -24,6 +24,8 @@ class OrderService:
         tr_buy: str,
         tr_sell: str,
         live_confirm: LiveConfirmFn | None = None,
+        cano: str = "",
+        acnt_prdt_cd: str = "",
     ) -> dict[str, Any]:
         if intent.quantity <= 0 or intent.limit_price <= 0:
             raise KISValidationError("quantity and limit_price must be positive")
@@ -34,15 +36,22 @@ class OrderService:
                 raise KISValidationError("live order cancelled by confirmation gate")
 
         tr_id = tr_buy if side == OrderSide.BUY else tr_sell
-        body = self._minimal_domestic_body(intent, side)
+        body = self._minimal_domestic_body(intent, side, cano=cano.strip(), acnt_prdt_cd=acnt_prdt_cd.strip())
         path = "/uapi/domestic-stock/v1/trading/order-cash"
         return await self.client.post_json(path, tr_id=tr_id, body=body)
 
-    def _minimal_domestic_body(self, intent: StockOrderIntent, side: OrderSide) -> dict[str, Any]:
+    def _minimal_domestic_body(
+        self,
+        intent: StockOrderIntent,
+        side: OrderSide,
+        *,
+        cano: str,
+        acnt_prdt_cd: str,
+    ) -> dict[str, Any]:
         ord_dvsn = "00"
         return {
-            "CANO": "",
-            "ACNT_PRDT_CD": "",
+            "CANO": cano,
+            "ACNT_PRDT_CD": acnt_prdt_cd,
             "PDNO": intent.symbol,
             "ORD_DVSN": ord_dvsn,
             "ORD_QTY": str(intent.quantity),

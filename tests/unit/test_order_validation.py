@@ -45,6 +45,17 @@ async def test_paper_order_no_live_gate() -> None:
     client = OrderingFake(profile)
     svc = OrderService(client=client)
     intent = StockOrderIntent(symbol="005930", quantity=1, limit_price=70000)
-    out = await svc.place_cash_limit(intent, OrderSide.BUY, tr_buy="VTTC0802U", tr_sell="VTTC0801U")
+    out = await svc.place_cash_limit(
+        intent,
+        OrderSide.BUY,
+        tr_buy="VTTC0802U",
+        tr_sell="VTTC0801U",
+        cano="12345678",
+        acnt_prdt_cd="01",
+    )
     assert out["rt_cd"] == "0"
     assert client.calls
+    _path, _tr_id, body = client.calls[-1]
+    assert body is not None
+    assert body.get("CANO") == "12345678"
+    assert body.get("ACNT_PRDT_CD") == "01"

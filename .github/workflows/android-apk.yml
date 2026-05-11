@@ -37,6 +37,10 @@ jobs:
       - name: SDK dir for Gradle
         run: echo "sdk.dir=${ANDROID_SDK_ROOT}" > packaging/android-app/local.properties
 
+      - name: Run Android unit tests
+        working-directory: packaging/android-app
+        run: gradle testDebugUnitTest --no-daemon --stacktrace -PversionName=${{ steps.pv.outputs.ver }}
+
       - name: Assemble Debug APK
         working-directory: packaging/android-app
         run: gradle assembleDebug --no-daemon --stacktrace -PversionName=${{ steps.pv.outputs.ver }}
