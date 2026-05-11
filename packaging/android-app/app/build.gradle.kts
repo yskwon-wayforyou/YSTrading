@@ -34,6 +34,9 @@ tasks.register<Copy>("syncPythonPackages") {
 tasks.named("preBuild") {
     dependsOn("syncPythonPackages")
 }
+tasks.matching { it.name.matches(Regex("merge.*PythonSources")) }.configureEach {
+    dependsOn("syncPythonPackages")
+}
 
 android {
     namespace = "org.autostocktrading.shell"
@@ -43,8 +46,8 @@ android {
         applicationId = "org.autostocktrading.shell"
         minSdk = 26
         targetSdk = 34
-        versionCode = 109
-        versionName = (project.findProperty("versionName") as String?) ?: "0.1.9"
+        versionCode = 110
+        versionName = (project.findProperty("versionName") as String?) ?: "0.1.10"
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }

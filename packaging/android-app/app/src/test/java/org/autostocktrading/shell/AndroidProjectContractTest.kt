@@ -64,6 +64,8 @@ class AndroidProjectContractTest {
         assertTrue(gradle.contains("id(\"com.chaquo.python\")"))
         assertTrue(gradle.contains("abiFilters += listOf(\"arm64-v8a\", \"x86_64\")"))
         assertTrue(!gradle.contains("armeabi-v7a"))
+        assertTrue(gradle.contains("Regex(\"merge.*PythonSources\")"))
+        assertTrue(gradle.contains("dependsOn(\"syncPythonPackages\")"))
         assertTrue(gradle.contains("pkg(\"kis_core\")"))
         assertTrue(gradle.contains("pkg(\"event_store\")"))
         assertTrue(gradle.contains("pkg(\"ast_mobile\")"))

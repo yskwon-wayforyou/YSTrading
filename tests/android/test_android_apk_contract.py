@@ -27,6 +27,8 @@ def test_android_build_syncs_python_mobile_packages() -> None:
     assert 'id("com.chaquo.python")' in gradle
     assert 'abiFilters += listOf("arm64-v8a", "x86_64")' in gradle
     assert "armeabi-v7a" not in gradle
+    assert 'Regex("merge.*PythonSources")' in gradle
+    assert 'dependsOn("syncPythonPackages")' in gradle
     for package in ("kis_core", "event_store", "addons", "ast_mobile"):
         assert f'pkg("{package}")' in gradle
     for dep in ("httpx", "cryptography", "eval-type-backport"):
