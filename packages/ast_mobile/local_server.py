@@ -440,8 +440,7 @@ def ensure_server_running() -> None:
                         "symbol": code,
                         "label": symbol_display_label(code),
                         "news": [
-                            {"title": x.title, "source": x.source, "published": x.published, "url": x.url}
-                            for x in rows
+                            {"title": x.title, "source": x.source, "published": x.published, "url": x.url} for x in rows
                         ],
                     },
                 )

@@ -209,5 +209,7 @@ class NewsDisclosurePlaceholder(QWidget):
 
     def _open_bundle(self) -> None:
         sym = quote_plus(self._sym() or "005930")
-        QDesktopServices.openUrl(QUrl(f"https://www.google.com/search?q=%EC%A2%85%EB%AA%A9+%EB%89%B4%EC%8A%A4+%EA%B3%B5%EC%8B%9C+{sym}"))
+        QDesktopServices.openUrl(
+            QUrl(f"https://www.google.com/search?q=%EC%A2%85%EB%AA%A9+%EB%89%B4%EC%8A%A4+%EA%B3%B5%EC%8B%9C+{sym}")
+        )
         QDesktopServices.openUrl(QUrl("https://dart.fss.or.kr/main/main.do"))
