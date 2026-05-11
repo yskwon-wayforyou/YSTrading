@@ -13,6 +13,12 @@ jobs:
         python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
+      - name: Install headless Qt / EGL libs (PySide6 on ubuntu runner)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 \
+            libxcb-cursor0 libxcb-xinerama0 libxcb-icccm4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -23,6 +29,8 @@ jobs:
       - name: Ruff
         run: ruff check packages tests scripts && ruff format --check packages tests scripts
       - name: Pytest
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: pytest -q -m "not local_full_gui"
 
   ml-smoke:
