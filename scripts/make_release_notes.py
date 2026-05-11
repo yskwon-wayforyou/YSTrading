@@ -45,7 +45,7 @@ def root_commit() -> str | None:
 def commit_messages(since_exclusive: str | None) -> list[str]:
     cmd = ["git", "log", "--no-merges", "--pretty=format:%h %s"]
     if since_exclusive:
-        cmd.insert(1, f"{since_exclusive}..HEAD")
+        cmd.insert(2, f"{since_exclusive}..HEAD")
     p = _run(cmd)
     if p.returncode != 0:
         return []

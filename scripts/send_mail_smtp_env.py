@@ -123,11 +123,7 @@ def main() -> int:
 
     to_addrs = list(args.to_addrs or [])
     if not to_addrs:
-        fb = (
-            os.environ.get("AST_ANDROID_ZIP_MAIL_TO")
-            or os.environ.get("AST_SMTP_FALLBACK_TO")
-            or ""
-        ).strip()
+        fb = (os.environ.get("AST_ANDROID_ZIP_MAIL_TO") or os.environ.get("AST_SMTP_FALLBACK_TO") or "").strip()
         if fb:
             to_addrs = [fb]
         else:

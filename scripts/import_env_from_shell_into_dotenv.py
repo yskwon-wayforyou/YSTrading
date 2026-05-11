@@ -32,6 +32,7 @@ def _importable_key(key: str) -> bool:
         return True
     return any(key.startswith(p) for p in _PREFIXES)
 
+
 def _unquote_blob(s: str) -> str:
     s = s.strip()
     if len(s) >= 2 and s[0] == s[-1] and s[0] in "\"'":
@@ -56,10 +57,7 @@ def load_dotenv_map(path: Path) -> dict[str, str]:
 
 
 def write_dotenv(path: Path, kv: dict[str, str]) -> None:
-    lines = [
-        f"{k}={json.dumps(v, ensure_ascii=False)}"
-        for k, v in sorted(kv.items(), key=lambda x: x[0].lower())
-    ]
+    lines = [f"{k}={json.dumps(v, ensure_ascii=False)}" for k, v in sorted(kv.items(), key=lambda x: x[0].lower())]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

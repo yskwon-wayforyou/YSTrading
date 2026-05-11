@@ -1,5 +1,7 @@
 .PHONY: lint format test install editable regress build-dist smoke-ml release-check freeze-desktop
 
+PYTHON ?= python3
+
 editable:
 	pip install -e ".[gui,dev]"
 
@@ -17,17 +19,17 @@ test:
 regress: lint test
 
 smoke-ml:
-	python scripts/smoke_ml_baseline.py
-	@tmpdir=$$(python -c "import tempfile; print(tempfile.mkdtemp())"); \
+	$(PYTHON) scripts/smoke_ml_baseline.py
+	@tmpdir=$$($(PYTHON) -c "import tempfile; print(tempfile.mkdtemp())"); \
 	train-demo-model --output "$$tmpdir" && \
 	pytest -q tests/unit/test_ml_demo_pipeline.py
 
 release-check: regress smoke-ml
 
 build-dist:
-	python -m build
+	$(PYTHON) -m build
 
 freeze-desktop:
-	python scripts/build_desktop_bundle.py
+	$(PYTHON) scripts/build_desktop_bundle.py
 
 install: editable
