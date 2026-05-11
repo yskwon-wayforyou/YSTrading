@@ -51,4 +51,4 @@ jobs:
         run: train-demo-model --output /tmp/ast_demo_ml_ci
       - name: ML unit tests (sklearn addon)
         # ml job has no PySide6; pytest-qt would require Qt — this file is pure sklearn.
-        run: pytest -q -p no:pytestqt tests/unit/test_ml_demo_pipeline.py
+        run: pytest -q -p no:pytest-qt tests/unit/test_ml_demo_pipeline.py
