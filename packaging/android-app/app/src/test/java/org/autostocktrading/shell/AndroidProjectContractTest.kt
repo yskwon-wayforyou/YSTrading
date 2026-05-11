@@ -60,10 +60,13 @@ class AndroidProjectContractTest {
     @Test
     fun gradleSyncsPythonCoreIntoApk() {
         val gradle = readRepo("packaging/android-app/app/build.gradle.kts")
+        val layout = readRepo("packaging/android-app/app/src/main/res/layout/activity_main.xml")
 
         assertTrue(gradle.contains("id(\"com.chaquo.python\")"))
         assertTrue(gradle.contains("abiFilters += listOf(\"arm64-v8a\", \"x86_64\")"))
         assertTrue(!gradle.contains("armeabi-v7a"))
+        assertTrue(!gradle.lowercase().contains("constraintlayout"))
+        assertTrue(!layout.contains("ConstraintLayout"))
         assertTrue(gradle.contains("Regex(\"merge.*PythonSources\")"))
         assertTrue(gradle.contains("dependsOn(\"syncPythonPackages\")"))
         assertTrue(gradle.contains("pkg(\"kis_core\")"))

@@ -23,10 +23,13 @@ def test_main_activity_bootstraps_mobile_webview_server() -> None:
 
 def test_android_build_syncs_python_mobile_packages() -> None:
     gradle = _read(ANDROID_APP / "build.gradle.kts")
+    layout = _read(ANDROID_APP / "src/main/res/layout/activity_main.xml")
 
     assert 'id("com.chaquo.python")' in gradle
     assert 'abiFilters += listOf("arm64-v8a", "x86_64")' in gradle
     assert "armeabi-v7a" not in gradle
+    assert "constraintlayout" not in gradle.lower()
+    assert "ConstraintLayout" not in layout
     assert 'Regex("merge.*PythonSources")' in gradle
     assert 'dependsOn("syncPythonPackages")' in gradle
     for package in ("kis_core", "event_store", "addons", "ast_mobile"):
