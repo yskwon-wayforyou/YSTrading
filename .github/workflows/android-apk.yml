@@ -10,7 +10,7 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -51,9 +51,11 @@ jobs:
             exit 1
           fi
           ls -la "$APK"
+          cp "$APK" "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk"
           (cd "$(dirname "$APK")" && zip -r "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk.zip" "$(basename "$APK")")
 
       - name: Email APK zip (optional; same Gmail as morning-digest)
+        continue-on-error: true
         env:
           GOOGLE_EMAIL: ${{ secrets.GOOGLE_EMAIL }}
           GOOGLE_APP_PASSWORD: ${{ secrets.GOOGLE_APP_PASSWORD }}
@@ -68,7 +70,19 @@ jobs:
             --body "GitHub Actions debug APK(zip) 첨부." \
             --attach "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk.zip"
 
+      - name: Attach Android binaries to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: false
+          files: |
+            dist/export-android/AutoStockTrader-android-debug.apk
+            dist/export-android/AutoStockTrader-android-debug.apk.zip
+
       - uses: actions/upload-artifact@v4
         with:
           name: AutoStockTrader-android-debug-apk-zip
-          path: dist/export-android/*.zip
+          path: |
+            dist/export-android/*.zip
+            dist/export-android/*.apk

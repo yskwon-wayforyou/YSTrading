@@ -15,7 +15,7 @@ jobs:
   freeze-windows:
     runs-on: windows-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,6 +35,14 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { Write-Host "ISCC not found; install Inno Setup 6 or set build_inno off"; exit 0 }
           & $iscc "packaging\windows\AutoStockTrader.iss"
+      - name: Attach Windows desktop build to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: false
+          files: dist/export/*
+
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-windows
@@ -43,7 +51,7 @@ jobs:
   freeze-macos:
     runs-on: macos-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,6 +63,14 @@ jobs:
           python -m pip install -e ".[gui,freeze]"
       - name: Freeze + ZIP + DMG
         run: python scripts/build_desktop_bundle.py
+      - name: Attach macOS desktop build to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: false
+          files: dist/export/*
+
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-macos
