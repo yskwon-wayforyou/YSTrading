@@ -62,6 +62,8 @@ class AndroidProjectContractTest {
         val gradle = readRepo("packaging/android-app/app/build.gradle.kts")
 
         assertTrue(gradle.contains("id(\"com.chaquo.python\")"))
+        assertTrue(gradle.contains("abiFilters += listOf(\"arm64-v8a\", \"x86_64\")"))
+        assertTrue(!gradle.contains("armeabi-v7a"))
         assertTrue(gradle.contains("pkg(\"kis_core\")"))
         assertTrue(gradle.contains("pkg(\"event_store\")"))
         assertTrue(gradle.contains("pkg(\"ast_mobile\")"))

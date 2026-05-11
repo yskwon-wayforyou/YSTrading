@@ -43,10 +43,10 @@ android {
         applicationId = "org.autostocktrading.shell"
         minSdk = 26
         targetSdk = 34
-        versionCode = 108
-        versionName = (project.findProperty("versionName") as String?) ?: "0.1.8"
+        versionCode = 109
+        versionName = (project.findProperty("versionName") as String?) ?: "0.1.9"
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            abiFilters += listOf("arm64-v8a", "x86_64")
         }
     }
     buildTypes {
