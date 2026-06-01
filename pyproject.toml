@@ -1,9 +1,16 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "ystrading"
-version = "0.0.0"
-description = "YSTrading personal trading platform"
+version = "0.1.13"
+description = "YSTrading — KIS API personal trading (macOS + Android)"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = [
+  "cryptography>=42.0",
+  "PyYAML>=6.0",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -11,7 +18,20 @@ dev = [
   "pytest-qt>=4.4",
   "PySide6>=6.6",
   "Pillow>=10.0",
+  "ruff>=0.8",
+  "pytest-cov>=5.0",
 ]
+
+[tool.setuptools.packages.find]
+where = ["packages"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = ["packages", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -25,3 +45,6 @@ markers = [
   "abnormal: abnormal cases",
   "exceptional: exceptional cases",
 ]
+
+[tool.coverage.run]
+source = ["packages"]

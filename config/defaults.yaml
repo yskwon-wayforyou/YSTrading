@@ -1,0 +1,12 @@
+# YSTrading defaults — OPS-003 §8, INT-001
+logging:
+  level: INFO
+  dir: "~/.YSTrading/logs"
+  json_lines: true
+  mask_secrets: true
+  dump_kis_response: false
+  correlation_header: true
+
+app:
+  default_profile: paper
+  timezone: Asia/Seoul

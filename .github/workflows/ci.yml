@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Ruff
+        run: ruff check packages tests scripts
+      - name: Unit tests
+        run: |
+          pytest tests/unit -m unit -v --tb=short
+      - name: Scenario smoke (offscreen)
+        run: |
+          QT_QPA_PLATFORM=offscreen pytest tests/scenario/test_report_framework_smoke.py -v --tb=short
+        continue-on-error: true
