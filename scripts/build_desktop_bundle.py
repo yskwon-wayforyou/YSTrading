@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ROOT / "packages"
 DIST = ROOT / "dist"
 EXPORT = DIST / "export"
-APP_BASE = "AutoStockTrader"
+APP_BASE = "YSTrading"
 
 
 def _pyinstaller_argv() -> list[str]:
@@ -29,7 +29,7 @@ def _pyinstaller_argv() -> list[str]:
         "--paths",
         str(PACKAGES),
         "--osx-bundle-identifier",
-        "org.auto-stock-trading.gui",
+        "org.ystrading.gui",
         "--collect-submodules",
         "kis_core",
         "--collect-submodules",

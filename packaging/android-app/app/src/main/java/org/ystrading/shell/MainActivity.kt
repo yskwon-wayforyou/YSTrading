@@ -1,4 +1,4 @@
-package org.autostocktrading.shell
+package org.ystrading.shell
 
 import android.os.Bundle
 import android.webkit.WebResourceRequest
@@ -26,7 +26,7 @@ class MainActivity : AppCompatActivity() {
             if (!Python.isStarted()) {
                 Python.start(AndroidPlatform(this))
             }
-            val prefs = getSharedPreferences("ast_mobile", MODE_PRIVATE)
+            val prefs = getSharedPreferences("ystrading_mobile", MODE_PRIVATE)
             val vaultKey = prefs.getString("fernet_key", null)
             Python.getInstance().getModule("ast_mobile.android_entry").callAttr(
                 "bootstrap",
@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
               </head>
               <body>
                 <div class="card">
-                  <h1>Auto Stock Trader Android</h1>
+                  <h1>YSTrading Android</h1>
                   <p>$safe</p>
                 </div>
               </body>

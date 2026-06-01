@@ -13,7 +13,11 @@ def _artifact_root(explicit: Path | None) -> Path:
     if env:
         return Path(env)
 
-    return explicit if explicit else Path.home() / ".auto_stock_trading/artifacts/demo"
+    if explicit:
+        return explicit
+    from kis_core.user_paths import user_data_root
+
+    return user_data_root() / "artifacts/demo"
 
 
 class DemoSklearnInferenceAddon:

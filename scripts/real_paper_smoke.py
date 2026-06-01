@@ -48,7 +48,9 @@ class StepResult:
 
 
 def _load_user_env() -> None:
-    for path in (Path.home() / ".auto_stock_trading" / ".env", ROOT / ".env"):
+    from kis_core.user_paths import user_data_root
+
+    for path in (user_data_root() / ".env", ROOT / ".env"):
         if not path.is_file():
             continue
         for raw in path.read_text(encoding="utf-8").splitlines():

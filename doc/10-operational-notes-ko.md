@@ -18,7 +18,7 @@
 - 채팅 등에 노출된 키는 **즉시 증권사 포털에서 폐기·재발급** 할 것으로 가정한다.
 - 저장 방식은 [07-security-and-uat.md](07-security-and-uat.md)·[credentials/README.md](../credentials/README.md) 를 따른다.
   - **`AST_KIS_VAULT_KEY`** 는 git·로그에 남기지 않는다.
-  - 기본 볼트 경로: `~/.auto_stock_trading/kis_vault.enc` (설정 저장 시).
+  - 기본 볼트 경로: `~/.YSTrading/kis_vault.enc` (설정 저장 시).
 - **모의 투자 키**는 사용할 준비가 된 뒤 [앱 → 설정…] 과 CLI `kis-vault encrypt` 로 추가하면 된다(미리 채워 둘 필요 없음).
 
 ---
@@ -35,7 +35,7 @@
 ## 4. 앱 시작 시 환경
 
 - 선택적으로 `.env` 를 읽어 **값이 비어 있는 환경 변수만** 채운다 ([env_bootstrap.py](../packages/gui_desktop/env_bootstrap.py)):
-  - 탐색 순서: `./.env`, `~/.auto_stock_trading/.env`
+  - 탐색 순서: `./.env`, `~/.YSTrading/.env`
   - **`AST_KIS_VAULT_KEY`** 등 여기 두면 편하지만 파일 권한·백업에 유의한다.
 - `stock-gui` 실행 전 `pip install -e ".[gui]"`(ML·학습은 `.[gui,ml]`).
 
@@ -59,7 +59,7 @@
 
 - 태그 `v*` 또는 수동 실행으로 바이너리 아티팩트가 생성된다 ([09](09-distribution-deliverables.md)): `desktop-artifacts.yml`(Win/Mac), **`android-apk.yml`(APK zip)**.
 - **Android APK** 현재 버전은 **데스크톱 기능과 다른 Kotlin 셸**이므로 기능 동일 여부를 가정하지 않는다.
-- **이메일로 APK 공유**: (1) **GitHub Secrets** 에 `GOOGLE_EMAIL` · `GOOGLE_APP_PASSWORD` 를 넣어두면 `android-apk.yml` 이 빌드 직후 동일 이름(`morning_digest.mjs`)으로 SMTP 발송까지 시도(비밀 없으면 해당 단계는 스킵). (2) 로컬은 프로젝트 `.env`에 같은 변수 또는 `AST_SMTP_*` 를 두고 `scripts/send_android_zip_email.sh` 실행. 수신란 생략 시 기본으로 발신 계정 자신(또는 `AST_ANDROID_ZIP_MAIL_TO`). Himalaya는 `scripts/setup_himalaya_gmail.sh`.
+- **이메일로 APK 공유**: (1) **GitHub Secrets** 에 `GOOGLE_EMAIL` · `GOOGLE_APP_PASSWORD` 를 넣어두면 `android-apk.yml` 이 빌드 직후 동일 이름(`today_digest.mjs` / 오늘의 다이제스트)으로 SMTP 발송까지 시도(비밀 없으면 해당 단계는 스킵). (2) 로컬은 프로젝트 `.env`에 같은 변수 또는 `AST_SMTP_*` 를 두고 `scripts/send_android_zip_email.sh` 실행. 수신란 생략 시 기본으로 발신 계정 자신(또는 `AST_ANDROID_ZIP_MAIL_TO`). Himalaya는 `scripts/setup_himalaya_gmail.sh`.
 - 코드 서명·플레이 콘솔 업로드·윈/mac 서명 등 **상용 분배**는 별도([01 §7 로드맵 E](01-requirements.md)).
 
 ---

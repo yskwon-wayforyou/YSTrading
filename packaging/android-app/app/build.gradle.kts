@@ -40,11 +40,11 @@ tasks.matching { it.name.matches(Regex("merge.*PythonSources")) }.configureEach 
 }
 
 android {
-    namespace = "org.autostocktrading.shell"
+    namespace = "org.ystrading.shell"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "org.autostocktrading.shell"
+        applicationId = "org.ystrading.shell"
         minSdk = 26
         targetSdk = 34
         versionCode = 112

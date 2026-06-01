@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AutoStockTraderApp"
+rootProject.name = "YSTradingApp"
 include(":app")

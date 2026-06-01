@@ -3,12 +3,12 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "auto-stock-trading"
+name = "ystrading"
 version = "0.1.12"
-description = "KIS API manual trading GUI with addon ML hooks"
+description = "YSTrading — KIS API personal trading GUI with addon ML hooks"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "auto_stock_trading" }]
+authors = [{ name = "YSTrading" }]
 dependencies = [
   "cryptography>=42.0",
   "eval-type-backport>=0.2.2",
@@ -39,6 +39,7 @@ freeze = [
 ]
 
 [project.scripts]
+yst-gui = "gui_desktop.main:main"
 stock-gui = "gui_desktop.main:main"
 train-demo-model = "ml_pipeline.train_demo_model:main"
 kis-vault = "kis_core.vault_cli:main"

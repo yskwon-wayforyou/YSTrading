@@ -31,7 +31,6 @@ def load_optional_dotenv(paths: list[Path]) -> None:
 
 
 def default_dotenv_search_paths() -> list[Path]:
-    return [
-        Path.cwd() / ".env",
-        Path.home() / ".auto_stock_trading" / ".env",
-    ]
+    from kis_core.user_paths import default_dotenv_search_paths as _paths
+
+    return _paths()

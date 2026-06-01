@@ -51,10 +51,10 @@ jobs:
             exit 1
           fi
           ls -la "$APK"
-          cp "$APK" "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk"
-          (cd "$(dirname "$APK")" && zip -r "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk.zip" "$(basename "$APK")")
+          cp "$APK" "$GITHUB_WORKSPACE/dist/export-android/YSTrading-android-debug.apk"
+          (cd "$(dirname "$APK")" && zip -r "$GITHUB_WORKSPACE/dist/export-android/YSTrading-android-debug.apk.zip" "$(basename "$APK")")
 
-      - name: Email APK zip (optional; same Gmail as morning-digest)
+      - name: Email APK zip (optional; same Gmail as 오늘의 다이제스트)
         continue-on-error: true
         env:
           GOOGLE_EMAIL: ${{ secrets.GOOGLE_EMAIL }}
@@ -62,13 +62,13 @@ jobs:
           AST_ANDROID_ZIP_MAIL_TO: ${{ secrets.AST_ANDROID_ZIP_MAIL_TO }}
         run: |
           if [ -z "${GOOGLE_EMAIL:-}" ] || [ -z "${GOOGLE_APP_PASSWORD:-}" ]; then
-            echo "Skip email: add GitHub Secrets GOOGLE_EMAIL + GOOGLE_APP_PASSWORD (morning_digest.mjs 과 동일)."
+            echo "Skip email: add GitHub Secrets GOOGLE_EMAIL + GOOGLE_APP_PASSWORD (today_digest.mjs / 오늘의 다이제스트 와 동일)."
             exit 0
           fi
           python3 "$GITHUB_WORKSPACE/scripts/send_mail_smtp_env.py" \
-            --subject "AutoStockTrader Android APK v${{ steps.pv.outputs.ver }} (zip)" \
+            --subject "YSTrading Android APK v${{ steps.pv.outputs.ver }} (zip)" \
             --body "GitHub Actions debug APK(zip) 첨부." \
-            --attach "$GITHUB_WORKSPACE/dist/export-android/AutoStockTrader-android-debug.apk.zip"
+            --attach "$GITHUB_WORKSPACE/dist/export-android/YSTrading-android-debug.apk.zip"
 
       - name: Attach Android binaries to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -77,12 +77,12 @@ jobs:
           tag_name: ${{ github.ref_name }}
           generate_release_notes: false
           files: |
-            dist/export-android/AutoStockTrader-android-debug.apk
-            dist/export-android/AutoStockTrader-android-debug.apk.zip
+            dist/export-android/YSTrading-android-debug.apk
+            dist/export-android/YSTrading-android-debug.apk.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AutoStockTrader-android-debug-apk-zip
+          name: YSTrading-android-debug-apk-zip
           path: |
             dist/export-android/*.zip
             dist/export-android/*.apk

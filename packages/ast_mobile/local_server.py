@@ -74,7 +74,9 @@ _store: EventStore | None = None
 
 
 def _data_dir() -> Path:
-    return Path.home() / ".auto_stock_trading"
+    from kis_core.user_paths import user_data_root
+
+    return user_data_root()
 
 
 def _event_store() -> EventStore:
@@ -316,7 +318,9 @@ def ensure_server_running() -> None:
                 vk = body.get("vault_key")
                 if isinstance(vk, str) and vk.strip():
                     os.environ["AST_KIS_VAULT_KEY"] = vk.strip()
-                    fk = Path.home() / ".auto_stock_trading" / ".fernet_key_env"
+                    from kis_core.user_paths import user_data_root
+
+                    fk = user_data_root() / ".fernet_key_env"
                     fk.parent.mkdir(parents=True, exist_ok=True)
                     fk.write_text(vk.strip(), encoding="utf-8")
                 pk = body.get("profile_kind")

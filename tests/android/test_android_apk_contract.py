@@ -11,7 +11,7 @@ def _read(path: Path) -> str:
 
 
 def test_main_activity_bootstraps_mobile_webview_server() -> None:
-    src = _read(ANDROID_APP / "src/main/java/org/autostocktrading/shell/MainActivity.kt")
+    src = _read(ANDROID_APP / "src/main/java/org/ystrading/shell/MainActivity.kt")
 
     assert "WebView(this)" in src
     assert "Python.start(AndroidPlatform(this))" in src

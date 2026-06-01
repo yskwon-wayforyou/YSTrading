@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Auto Stock Trader</string>
+    <string name="app_name">YSTrading</string>
     <string name="shell_subtitle">로컬 서버(WebView)와 동일 KIS 코어로 매매·시세·볼트·활동기록을 제공합니다.</string>
-    <string name="repo_link">저장소: github.com · auto_stock_trading</string>
+    <string name="repo_link">저장소: github.com · YSTrading</string>
 </resources>

@@ -2,7 +2,7 @@
 
 ## Cursor Cloud specific instructions
 
-This is a Python project (`auto_stock_trading`). The repository is currently in an early/skeleton state with only a `.gitignore` and `README.md`.
+This is a Python project (**YSTrading**). KIS Open API trading GUI, `docs/` structure design, packages under `packages/`.
 
 ### Environment
 

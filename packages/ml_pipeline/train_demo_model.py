@@ -16,7 +16,7 @@ from sklearn.preprocessing import StandardScaler
 
 from ml_pipeline.feature_eng import compute_features
 
-DEFAULT_SUBDIR = ".auto_stock_trading/artifacts/demo"
+DEFAULT_SUBDIR = ".YSTrading/artifacts/demo"
 
 
 def synthetic_closes(n: int = 420, seed: int = 0) -> np.ndarray:

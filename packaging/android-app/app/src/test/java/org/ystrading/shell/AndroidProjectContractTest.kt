@@ -1,4 +1,4 @@
-package org.autostocktrading.shell
+package org.ystrading.shell
 
 import java.io.File
 import org.junit.Assert.assertTrue
@@ -22,7 +22,7 @@ class AndroidProjectContractTest {
 
     @Test
     fun mainActivityBootstrapsChaquopyWebViewServer() {
-        val src = readRepo("packaging/android-app/app/src/main/java/org/autostocktrading/shell/MainActivity.kt")
+        val src = readRepo("packaging/android-app/app/src/main/java/org/ystrading/shell/MainActivity.kt")
 
         assertTrue(src.contains("WebView(this)"))
         assertTrue(src.contains("Python.start(AndroidPlatform(this))"))

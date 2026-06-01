@@ -33,7 +33,7 @@ def _load_dotenv_if_needed(path: Path) -> None:
 
 
 def resolve_smtp_credentials() -> tuple[str, str]:
-    """morning-digest(morning_digest.mjs) 과 동일: GOOGLE_EMAIL + GOOGLE_APP_PASSWORD 지원."""
+    """오늘의 다이제스트(today_digest.mjs) 과 동일: GOOGLE_EMAIL + GOOGLE_APP_PASSWORD 지원."""
     user = (
         os.environ.get("AST_SMTP_GMAIL")
         or os.environ.get("GOOGLE_EMAIL")
@@ -66,7 +66,7 @@ def send_via_gmail(
     if not user or not password:
         raise SystemExit(
             "SMTP 자격증명이 비어 있습니다. 다음 중 하나를 설정하세요:\n"
-            "  • morning-digest 와 동일: GOOGLE_EMAIL + GOOGLE_APP_PASSWORD\n"
+            "  • 오늘의 다이제스트 와 동일: GOOGLE_EMAIL + GOOGLE_APP_PASSWORD\n"
             "  또는: AST_SMTP_GMAIL + AST_SMTP_APP_PASSWORD\n"
             "  기타 대체: GMAIL_USER·SMTP_USER + GMAIL_APP_PASSWORD·SMTP_PASS …\n"
             "프로젝트 루트 `.env`(또는 GitHub Secrets) 에 두면 읽습니다(이미 export 된 변수는 건드리지 않음)."

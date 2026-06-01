@@ -44,10 +44,10 @@
 
 ## GUI
 
-- 메인 창 순서 권장: **「암호화 보안키 생성·PC에 저장」** → Fernet 키를 만들고 현재 세션 및 `~/.auto_stock_trading/.env` 의 `AST_KIS_VAULT_KEY` 에 기록합니다.
-- 모의·실전 App Key / Secret 을 채운 뒤 **「입력한 자격증명을 암호화 볼트에 저장·반영」** 하면 `~/.auto_stock_trading/kis_vault.enc` 가 없을 때 새로 만들어져 암호화되며, 같은 자격증명으로 폼이 다시 채워집니다.
+- 메인 창 순서 권장: **「암호화 보안키 생성·PC에 저장」** → Fernet 키를 만들고 현재 세션 및 `~/.YSTrading/.env` 의 `AST_KIS_VAULT_KEY` 에 기록합니다.
+- 모의·실전 App Key / Secret 을 채운 뒤 **「입력한 자격증명을 암호화 볼트에 저장·반영」** 하면 `~/.YSTrading/kis_vault.enc` 가 없을 때 새로 만들어져 암호화되며, 같은 자격증명으로 폼이 다시 채워집니다.
 - 다음 실행부터는 같은 `.env`(보안키)와 볼트 파일이 있으면 기동 시 자동으로 폼에 로드합니다(`AST_KIS_AUTOLOAD_VAULT=0` 으로 끔).
-- **앱 → 설정…** 은 시작 프로필(paper/live)과 동일하게 볼트에 한 번에 쓸 때 동일 규칙이 적용됩니다. 시작 프로필은 `~/.auto_stock_trading/gui_settings.json` 에 저장됩니다.
+- **앱 → 설정…** 은 시작 프로필(paper/live)과 동일하게 볼트에 한 번에 쓸 때 동일 규칙이 적용됩니다. 시작 프로필은 `~/.YSTrading/gui_settings.json` 에 저장됩니다.
 
 ## 저장소 공개 여부
 

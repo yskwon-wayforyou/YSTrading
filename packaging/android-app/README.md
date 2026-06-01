@@ -21,7 +21,7 @@
 
 ## CI
 
-저장소 루트에서 GitHub Actions **Android APK** 워크플로(`android-apk.yml`)가 Android JVM 테스트(`testDebugUnitTest`)를 통과한 뒤 Debug APK를 생성하고 **`AutoStockTrader-android-debug.apk.zip`** 아티팩트 및 릴리스 첨부파일로 업로드합니다.
+저장소 루트에서 GitHub Actions **Android APK** 워크플로(`android-apk.yml`)가 Android JVM 테스트(`testDebugUnitTest`)를 통과한 뒤 Debug APK를 생성하고 **`YSTrading-android-debug.apk.zip`** 아티팩트 및 릴리스 첨부파일로 업로드합니다.
 
 ## 로컬 (선택)
 

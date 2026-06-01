@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -57,9 +57,15 @@ from kis_core.services.order import OrderSide, StockOrderIntent
 from kis_core.services.orders import OrderService
 
 
+def _default_data_dir() -> Path:
+    from kis_core.user_paths import user_data_root
+
+    return user_data_root()
+
+
 @dataclass
 class UiPrefs:
-    data_dir: Path = Path.home() / ".auto_stock_trading"
+    data_dir: Path = field(default_factory=_default_data_dir)
 
 
 class TradingQuickPanel(QWidget):
@@ -75,7 +81,7 @@ class TradingQuickPanel(QWidget):
 
         layout = QVBoxLayout(self)
 
-        default_art = Path.home() / ".auto_stock_trading/artifacts/demo"
+        default_art = _default_data_dir() / "artifacts/demo"
         self.artifact_dir = QLineEdit(str(default_art))
         self.btn_art_apply = QPushButton("폴더 반영 후 예측·연동 다시 불러오기")
         self.btn_art_apply.clicked.connect(self.on_reload_addons_env)
@@ -410,7 +416,7 @@ class TradingQuickPanel(QWidget):
         if d.exec() != QDialog.DialogCode.Accepted:
             return
         os.environ["AST_KIS_VAULT_KEY"] = raw
-        dest = Path.home() / ".auto_stock_trading" / ".env"
+        dest = _default_data_dir() / ".env"
         try:
             upsert_flat_dotenv(dest, {"AST_KIS_VAULT_KEY": raw})
         except OSError as exc:
@@ -532,7 +538,7 @@ class TradingQuickPanel(QWidget):
 
     def _artifact_path(self) -> Path:
         raw = self.artifact_dir.text().strip()
-        return Path(raw) if raw else Path.home() / ".auto_stock_trading/artifacts/demo"
+        return Path(raw) if raw else _default_data_dir() / "artifacts/demo"
 
     def on_reload_addons_env(self) -> None:
         os.environ["AST_ARTIFACT_DIR"] = str(self._artifact_path().expanduser().resolve())

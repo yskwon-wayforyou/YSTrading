@@ -16,7 +16,7 @@ fi
 GMAIL="${AST_SMTP_GMAIL:-${GOOGLE_EMAIL:-${GMAIL_USER:-${SMTP_USER:-${EMAIL:-}}}}}"
 
 if [[ -z "$GMAIL" ]]; then
-  echo "오류: Gmail 주소가 비어 있습니다. GOOGLE_EMAIL(morning-digest 동일)·AST_SMTP_GMAIL 또는 GMAIL_USER 등 설정 후 다시 실행하세요." >&2
+  echo "오류: Gmail 주소가 비어 있습니다. GOOGLE_EMAIL(오늘의 다이제스트 동일)·AST_SMTP_GMAIL 또는 GMAIL_USER 등 설정 후 다시 실행하세요." >&2
   exit 1
 fi
 

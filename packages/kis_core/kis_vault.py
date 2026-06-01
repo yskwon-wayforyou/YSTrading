@@ -29,7 +29,9 @@ def deep_merge_vault(dst: dict[str, Any], src: dict[str, Any]) -> None:
 def user_kis_vault_path() -> Path:
     """Writable user-local vault path (GUI default save location)."""
 
-    return Path.home() / ".auto_stock_trading/kis_vault.enc"
+    from kis_core.user_paths import user_data_root
+
+    return user_data_root() / "kis_vault.enc"
 
 
 def default_vault_candidates() -> list[Path]:
@@ -104,7 +106,7 @@ def load_kis_vault(path: Path | None = None) -> dict[str, Any]:
         resolved = resolve_vault_path()
         if resolved is None:
             raise KisVaultError(
-                "no vault file found (set AST_KIS_VAULT_PATH or create ~/.auto_stock_trading/kis_vault.enc via 앱 설정)"
+                "no vault file found (set AST_KIS_VAULT_PATH or create ~/.YSTrading/kis_vault.enc via 앱 설정)"
             )
         p = resolved
     if not p.is_file():

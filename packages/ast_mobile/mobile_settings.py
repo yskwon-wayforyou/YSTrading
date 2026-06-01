@@ -39,7 +39,9 @@ class GuiPersistentSettings:
 
 
 def gui_settings_path() -> Path:
-    root = Path.home() / ".auto_stock_trading"
+    from kis_core.user_paths import user_data_root
+
+    root = user_data_root()
     root.mkdir(parents=True, exist_ok=True)
     return root / "gui_settings.json"
 
