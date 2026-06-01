@@ -20,6 +20,7 @@ from gui_desktop.stock_analysis_panel import StockAnalysisPanel
 from gui_desktop.trading_quick_panel import TradingQuickPanel
 from kis_core.config import ProfileKind
 from kis_core.ws_optional import KisRealtimeHub
+from yst_ui.tier_footer import TierFooter
 
 
 class MainShell(QMainWindow):
@@ -73,6 +74,10 @@ class MainShell(QMainWindow):
             self.setCentralWidget(self.quick)
 
         self._build_menus()
+        tier = "C" if self._hub.fallback_active else ("B" if self._hub.requested_via_env else "C")
+        self._tier_footer = TierFooter(self)
+        self._tier_footer.set_tier(tier, detail=self._hub.status_line())
+        self.statusBar().addPermanentWidget(self._tier_footer, 1)
         self.statusBar().showMessage(self._hub.status_line())
 
     def _focus_tab(self, w: QWidget) -> None:

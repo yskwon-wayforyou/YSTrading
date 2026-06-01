@@ -321,6 +321,28 @@ document.getElementById('btn_events_export').onclick = async ()=>{
   catch(e){ alert(String(e)); }
 };
 
+document.getElementById('btn_nl_parse').onclick = async ()=>{
+  const o=$('nl_out'); o.textContent='…';
+  try{
+    if(!sessionToken){
+      const pair = await api('/api/hub/pair', {});
+      sessionToken = pair.session_token || '';
+    }
+    const j = await api('/nl/parse', {text: $('nl_text').value, channel:'text'});
+    o.textContent = JSON.stringify(j,null,2);
+    if(j.intent) lastIntentId = j.intent.intent_id;
+  }catch(e){ o.textContent=String(e); o.className='log err'; }
+};
+document.getElementById('btn_nl_confirm').onclick = async ()=>{
+  const o=$('nl_out');
+  if(!lastIntentId){ alert('먼저 의도 분석을 실행하세요.'); return; }
+  try{
+    const j = await api('/nl/confirm', {intent_id: lastIntentId, correlation_id: 'and-'+Date.now()});
+    o.textContent = JSON.stringify(j,null,2);
+    alert(j.success ? '확인되었습니다 (실주문은 모의투자 설정에서만).' : '확인 실패');
+  }catch(e){ alert(String(e)); }
+};
+
 navInit();
 $('c_start').value = todayYmd();
 $('c_end').value = todayYmd();

@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
+from uuid import UUID
 
 from ast_mobile.balance_summary import summarize_balance_for_ui
 from ast_mobile.mobile_settings import (
@@ -71,6 +72,12 @@ _state: dict[str, Any] = {
     "acnt_prdt": "01",
 }
 _store: EventStore | None = None
+
+from ast_mobile.hub_api import HubState  # noqa: E402
+from ast_mobile.hub_auth import SessionTokenStore  # noqa: E402
+
+_hub = HubState()
+_tokens = SessionTokenStore()
 
 
 def _data_dir() -> Path:
@@ -238,6 +245,34 @@ def ensure_server_running() -> None:
                             },
                         )
                     return
+                if u.path == "/healthz":
+                    self._send_json({"ok": True, "service": "ast_mobile"})
+                    return
+                if u.path.startswith("/nl/intent/"):
+                    iid = u.path.rsplit("/", 1)[-1]
+                    intent = _hub.nl.get_intent(UUID(iid))
+                    if intent is None:
+                        self._send_json({"ok": False, "error": "not found"}, HTTPStatus.NOT_FOUND)
+                        return
+                    self._send_json(
+                        {
+                            "ok": True,
+                            "intent": {
+                                "intent_id": str(intent.intent_id),
+                                "symbol": intent.symbol,
+                                "side": intent.side,
+                                "qty": intent.qty,
+                            },
+                        },
+                    )
+                    return
+                if u.path == "/api/approvals":
+                    tok = self.headers.get("X-Session-Token")
+                    if not _tokens.validate(tok):
+                        self._send_json({"ok": False, "error": "unauthorized"}, HTTPStatus.UNAUTHORIZED)
+                        return
+                    self._send_json({"ok": True, "pending": _hub.list_approvals()})
+                    return
                 if u.path == "/api/events":
                     lim_s = parse_qs(u.query).get("limit", ["80"])[0]
                     try:
@@ -305,6 +340,30 @@ def ensure_server_running() -> None:
                             {"ok": False, "error": "애드온 리로드는 데스크톱 전용입니다."},
                             HTTPStatus.NOT_IMPLEMENTED,
                         )
+                    elif u.path == "/api/hub/pair":
+                        token = _tokens.issue()
+                        self._send_json({"ok": True, "session_token": token})
+                    elif u.path == "/nl/parse":
+                        self._send_json({"ok": True, **_hub.nl_parse(body)})
+                    elif u.path == "/nl/confirm":
+                        self._send_json({"ok": True, **_hub.nl_confirm(body)})
+                    elif u.path == "/api/approvals/approve":
+                        tok = self.headers.get("X-Session-Token")
+                        if not _tokens.validate(tok):
+                            self._send_json({"ok": False, "error": "unauthorized"}, HTTPStatus.UNAUTHORIZED)
+                            return
+                        rid = body.get("request_id")
+                        if not rid:
+                            self._send_json({"ok": False, "error": "request_id required"}, HTTPStatus.BAD_REQUEST)
+                            return
+                        from uuid import UUID
+
+                        _hub.approval_gate.approve(UUID(str(rid)), channel=str(body.get("channel", "android")))
+                        self._send_json({"ok": True})
+                    elif u.path == "/api/quote/push":
+                        sym = str(body.get("symbol", ""))
+                        delta = _hub.push_quote_delta(sym, body)
+                        self._send_json({"ok": True, "delta": delta})
                     else:
                         self._send_json({"ok": False, "error": "not found"}, HTTPStatus.NOT_FOUND)
                 except Exception as exc:
