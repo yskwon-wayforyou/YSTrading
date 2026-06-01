@@ -63,7 +63,7 @@ def _configure_app_logging() -> None:
         from yst_logging import configure_logging_from_config
 
         configure_logging_from_config(load_config())
-    except FileNotFoundError:
+    except (FileNotFoundError, ImportError):
         pass
 
 
