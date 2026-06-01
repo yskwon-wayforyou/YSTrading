@@ -1,0 +1,14 @@
+# YSTrading defaults — OPS-003 §8, INT-001
+logging:
+  level: INFO
+  dir: "~/.YSTrading/logs"
+  json_lines: true
+  mask_secrets: true
+  dump_kis_response: false
+  correlation_header: true
+
+app:
+  default_profile: paper
+  timezone: Asia/Seoul
+  # 3.B: paper 프로필에서 실 KIS 모의 API 호출 허용 (로컬 secrets만, CI는 mock)
+  allow_paper_live_api: false

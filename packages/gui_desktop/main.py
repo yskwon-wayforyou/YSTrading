@@ -57,8 +57,19 @@ class MainWindow(MainShell):
         self.open_settings = q.open_settings
 
 
+def _configure_app_logging() -> None:
+    try:
+        from yst_config import load_config
+        from yst_logging import configure_logging_from_config
+
+        configure_logging_from_config(load_config())
+    except FileNotFoundError:
+        pass
+
+
 def main() -> None:
     load_optional_dotenv(default_dotenv_search_paths())
+    _configure_app_logging()
     app = QApplication([])
     apply_app_style(app)
     mw = MainWindow()

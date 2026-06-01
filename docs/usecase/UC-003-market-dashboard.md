@@ -1,5 +1,10 @@
 # UC-003 — 현황·시세·차트 조회
 
+
+| 항목 | 내용 |
+|------|------|
+| TraceID | UC-003 |
+
 | 우선순위 | P0 |
 | 액터 | Investor, KIS, DataProvider |
 

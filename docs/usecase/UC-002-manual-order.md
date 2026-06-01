@@ -2,6 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
+| TraceID | UC-002 |
 | 우선순위 | P0 |
 | 모드 | `MODE_MANUAL` |
 | 액터 | Investor, KIS |

@@ -1,8 +1,20 @@
+"""Root pytest fixtures."""
+
+from __future__ import annotations
+
 import os
+import sys
+from pathlib import Path
 
 import pytest
 
-# CI·헤드리스에서 Qt 위젯 테스트 (GUI 시나리오)
+_ROOT = Path(__file__).resolve().parents[1]
+_PACKAGES = _ROOT / "packages"
+if str(_PACKAGES) not in sys.path:
+    sys.path.insert(0, str(_PACKAGES))
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 

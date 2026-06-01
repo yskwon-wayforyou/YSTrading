@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, master]
   pull_request:
+    branches: [main, master]
 
 jobs:
   test:
@@ -32,6 +33,10 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: pytest -q -m "not local_full_gui"
+      - name: Scenario HTML report smoke
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: pytest tests/scenario/test_report_framework_smoke.py -v --tb=short
 
   ml-smoke:
     runs-on: ubuntu-latest
@@ -50,5 +55,4 @@ jobs:
       - name: Train demo sklearn artifact
         run: train-demo-model --output /tmp/ast_demo_ml_ci
       - name: ML unit tests (sklearn addon)
-        # ml job has no PySide6; pytest-qt would require Qt — this file is pure sklearn.
         run: pytest -q -p no:pytest-qt tests/unit/test_ml_demo_pipeline.py

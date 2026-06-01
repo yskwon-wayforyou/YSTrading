@@ -232,3 +232,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# KIS credentials — never commit plain (ADR-006)
+secrets/plain/kis_credentials.json
+secrets/.master.key
+secrets/**/*.json
+!secrets/plain/kis_credentials.json.example
+packages/yst_credentials/_embedded.py
+
+# Scenario test reports (screenshots) — TST-002
+artifacts/test-reports/
+
+# Local env overrides
+.env.local
+.vscode/settings.json

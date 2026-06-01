@@ -7,6 +7,7 @@ from typing import Any, Callable
 from kis_core.client import KisHttpClient
 from kis_core.config import ProfileKind
 from kis_core.errors import ValidationError as KISValidationError
+from kis_core.risk_guard import OrderRiskContext, RiskGuard
 from kis_core.services.order import OrderSide, StockOrderIntent
 
 LiveConfirmFn = Callable[[StockOrderIntent, OrderSide], Awaitable[bool]]
@@ -26,9 +27,14 @@ class OrderService:
         live_confirm: LiveConfirmFn | None = None,
         cano: str = "",
         acnt_prdt_cd: str = "",
+        risk_guard: RiskGuard | None = None,
+        risk_context: OrderRiskContext | None = None,
     ) -> dict[str, Any]:
         if intent.quantity <= 0 or intent.limit_price <= 0:
             raise KISValidationError("quantity and limit_price must be positive")
+
+        if risk_guard is not None and risk_context is not None:
+            risk_guard.assert_allow(risk_context)
 
         profile = self.client.profile
         if profile.kind == ProfileKind.LIVE:

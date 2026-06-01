@@ -11,19 +11,26 @@ yst-gui                      # 또는 stock-gui (별칭)
 
 사용자 데이터(설정·볼트·이벤트): `~/.YSTrading` (기존 `~/.auto_stock_trading` 이 있으면 자동 인식)
 
-## 문서
+## 설계 문서 (Phase 7–8)
+
+| TraceID | 문서 |
+|---------|------|
+| IDX-000 | [docs/README.md](docs/README.md) |
+| HUB-001 | [통합 설계 허브](docs/HUB-001-DESIGN-INTEGRATED.md) |
+| ARC-000 | [통합 아키텍처](docs/ARC-000-architecture.md) |
+| REG-001 | [TraceID 레지스트리](docs/REG-001-trace-registry.md) |
+
+구현·테스트: [docs/implementation/](docs/implementation/) · 시나리오 HTML 리포트: [TST-002](docs/implementation/TST-002-scenario-html-report.md)
+
+## 운영·레거시 문서
 
 | 구분 | 링크 |
 |------|------|
-| **구조 설계 (워크플로 Phase 1~6)** | [docs/DESIGN-INTEGRATED.md](docs/DESIGN-INTEGRATED.md) |
-| **운영·유의사항(필독)** | [doc/10-operational-notes-ko.md](doc/10-operational-notes-ko.md) |
-| **요구사항·품질 속성 통합** | [doc/12-requirements-and-quality-attributes-ko.md](doc/12-requirements-and-quality-attributes-ko.md) |
-| 요구사항·로드맵 | [doc/01-requirements.md](doc/01-requirements.md) |
-| 레거시 아키텍처 개요 | [doc/02-architecture.md](doc/02-architecture.md) |
+| 운영·유의사항 | [doc/10-operational-notes-ko.md](doc/10-operational-notes-ko.md) |
+| 요구사항·품질 | [doc/12-requirements-and-quality-attributes-ko.md](doc/12-requirements-and-quality-attributes-ko.md) |
 | KIS 연동 | [doc/03-kis-integration.md](doc/03-kis-integration.md) |
-| HTS UI·기능 설계 | [doc/11-hts-ui-and-features-ko.md](doc/11-hts-ui-and-features-ko.md) |
 
-자격증명·볼트: [credentials/README.md](credentials/README.md) · 명령 `kis-vault`
+자격증명·볼트: [credentials/README.md](credentials/README.md) · `kis-vault`
 
 ## 저장소
 
