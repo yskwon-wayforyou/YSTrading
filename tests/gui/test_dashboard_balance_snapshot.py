@@ -53,8 +53,8 @@ def test_dashboard_table_after_balance(main_window_tabs, qtbot, monkeypatch) -> 
     assert db is not None
     mw._tabs.setCurrentWidget(db)
     fill_paper_profile_fields(mw)
-    mw.quick.cano.setText("12345678")
-    mw.quick.acnt_prdt.setText("01")
+    db._cano.setText("12345678")
+    db._prdt.setText("01")
 
     qtbot.mouseClick(db.btn_balance, Qt.MouseButton.LeftButton)
     qtbot.waitUntil(lambda: db._table.rowCount() >= 1, timeout=5000)

@@ -62,5 +62,7 @@ def test_dashboard_balance_button_calls_quick_on_balance(main_window_tabs, qtbot
     assert mw.dashboard_panel is not None
     called: list[int] = []
     monkeypatch.setattr(mw.quick, "on_balance", lambda: called.append(1))
+    mw.dashboard_panel._cano.setText("12345678")
+    mw.dashboard_panel._prdt.setText("01")
     qtbot.mouseClick(mw.dashboard_panel.btn_balance, Qt.MouseButton.LeftButton)
     assert called == [1]

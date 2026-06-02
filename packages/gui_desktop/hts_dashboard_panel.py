@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
@@ -17,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from gui_desktop.balance_summary import summarize_balance_for_ui
+from gui_desktop.gui_settings import persist_account_fields
 from gui_desktop.markets_snapshot import fetch_frankfurter_usd_krw, fetch_naver_kospi_kosdaq_indices
 
 
@@ -36,6 +39,22 @@ class HtsDashboardPanel(QWidget):
         self._market_strip = QLabel("지수·환율: 불러오는 중…")
         self._market_strip.setWordWrap(True)
         lay.addWidget(self._market_strip)
+
+        acc = QHBoxLayout()
+        acc.addWidget(QLabel("계좌번호(8자리)"))
+        self._cano = QLineEdit()
+        self._cano.setPlaceholderText("예: 12345678")
+        acc.addWidget(self._cano)
+        acc.addWidget(QLabel("상품코드(2)"))
+        self._prdt = QLineEdit("01")
+        self._prdt.setPlaceholderText("예: 01")
+        acc.addWidget(self._prdt)
+        btn_apply = QPushButton("저장·반영")
+        btn_apply.setToolTip("현황 탭에서 입력한 계좌 정보를 저장하고, 매매·주문 화면과 동기화합니다.")
+        btn_apply.clicked.connect(self._apply_account_to_quick)
+        acc.addWidget(btn_apply)
+        acc.addStretch(1)
+        lay.addLayout(acc)
 
         kpi_row = QHBoxLayout()
         self._kpi_val_cash, _ = self._add_kpi_box(kpi_row, "예수금(추정)")
@@ -65,6 +84,7 @@ class HtsDashboardPanel(QWidget):
         self._market_timer.timeout.connect(self._refresh_market_strip)
         QTimer.singleShot(0, self._refresh_market_strip)
         self._market_timer.start()
+        QTimer.singleShot(0, self._sync_account_from_quick)
 
     @staticmethod
     def _add_kpi_box(row: QHBoxLayout, title: str) -> tuple[QLabel, QWidget]:
@@ -122,6 +142,38 @@ class HtsDashboardPanel(QWidget):
         self._empty_hint.setVisible(len(holdings) == 0)
 
     def _on_balance(self) -> None:
+        self._apply_account_to_quick()
         fn = getattr(self._quick, "on_balance", None)
         if callable(fn):
             fn()
+
+    def _sync_account_from_quick(self) -> None:
+        q = self._quick
+        try:
+            cano = getattr(getattr(q, "cano", None), "text", lambda: "")().strip()
+            prdt = getattr(getattr(q, "acnt_prdt", None), "text", lambda: "")().strip()
+        except Exception:
+            return
+        if cano and not self._cano.text().strip():
+            self._cano.setText(cano)
+        if prdt and (not self._prdt.text().strip() or self._prdt.text().strip() == "01"):
+            self._prdt.setText(prdt)
+
+    def _apply_account_to_quick(self) -> None:
+        cano = self._cano.text().strip()
+        prdt = self._prdt.text().strip() or "01"
+        if len(cano) != 8 or not cano.isdigit():
+            QMessageBox.warning(self, "계좌번호", "8자리 숫자 계좌번호를 입력하세요.")
+            self._cano.setFocus()
+            return
+        if len(prdt) != 2 or not prdt.isdigit():
+            QMessageBox.warning(self, "상품코드", "2자리 상품코드를 입력하세요.")
+            self._prdt.setFocus()
+            return
+        persist_account_fields(cano=cano, acnt_prdt_cd=prdt)
+        q = self._quick
+        try:
+            getattr(q, "cano").setText(cano)
+            getattr(q, "acnt_prdt").setText(prdt)
+        except Exception:
+            return
