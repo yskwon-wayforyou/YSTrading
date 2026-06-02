@@ -131,3 +131,25 @@ def profile_credentials(vault: dict[str, Any], *, kind: str) -> dict[str, str]:
     if isinstance(bu, str) and bu.strip():
         out["base_url"] = bu.strip()
     return out
+
+
+def get_dart_api_key(*, vault: dict[str, Any] | None = None) -> str:
+    """Read DART key from encrypted vault, if present.
+
+    Stored shape (either is accepted):
+    - vault["dart"]["api_key"]
+    - vault["dart_api_key"]
+    """
+
+    doc = vault if vault is not None else load_kis_vault()
+    if not isinstance(doc, dict):
+        return ""
+    block = doc.get("dart")
+    if isinstance(block, dict):
+        v = block.get("api_key")
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    v2 = doc.get("dart_api_key")
+    if isinstance(v2, str) and v2.strip():
+        return v2.strip()
+    return ""

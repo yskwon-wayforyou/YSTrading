@@ -42,9 +42,22 @@ class DisclosureItem:
 
 
 def resolve_dart_api_key() -> str:
-    """환경 변수에서만 DART 키를 읽는다."""
+    """Resolve OpenDART API key without persisting plaintext.
 
-    return (os.environ.get("DART_CRTFC_KEY") or os.environ.get("DART_API_KEY") or "").strip()
+    Priority:
+    1) Env: DART_CRTFC_KEY / DART_API_KEY
+    2) Encrypted user-local vault (requires AST_KIS_VAULT_KEY): ~/.YSTrading/kis_vault.enc
+    """
+
+    env = (os.environ.get("DART_CRTFC_KEY") or os.environ.get("DART_API_KEY") or "").strip()
+    if env:
+        return env
+    try:
+        from kis_core.kis_vault import get_dart_api_key
+
+        return get_dart_api_key()
+    except Exception:
+        return ""
 
 
 def parse_corp_code_zip(raw: bytes) -> list[DartCorp]:

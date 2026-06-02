@@ -141,6 +141,19 @@ class SettingsDialog(QDialog):
 
         root.addWidget(tabs)
 
+        g_dart = QGroupBox("DART (공시) — API 키(암호 저장)")
+        f_dart = QFormLayout(g_dart)
+        dart_seed = ""
+        if isinstance(vd.get("dart"), dict) and isinstance(vd["dart"].get("api_key"), str):
+            dart_seed = str(vd["dart"]["api_key"])
+        elif isinstance(vd.get("dart_api_key"), str):
+            dart_seed = str(vd.get("dart_api_key") or "")
+        self._dart_key = QLineEdit(dart_seed)
+        self._dart_key.setEchoMode(QLineEdit.EchoMode.Password)
+        self._dart_key.setPlaceholderText("OpenDART API 키 (crtfc_key)")
+        f_dart.addRow(QLabel("DART API 키"), self._dart_key)
+        root.addWidget(g_dart)
+
         hint = QLabel(
             "「확인」을 누르면 계좌번호·상품코드·시작할 모드(모의/실전)는 항상 저장됩니다.\n"
             "모의·실전 앱 키·앱 시크릿을 모두 입력하고, PC에 암호 보안키가 설정된 경우에만 "
@@ -169,19 +182,20 @@ class SettingsDialog(QDialog):
         ps = self._paper_sec.text().strip()
         lk = self._live_key.text().strip()
         ls = self._live_sec.text().strip()
+        dart_key = self._dart_key.text().strip()
         partial = bool(pk or ps or lk or ls)
         all_creds = bool(pk and ps and lk and ls)
         vault_key_ok = bool(os.environ.get("AST_KIS_VAULT_KEY", "").strip())
 
-        if all_creds and vault_key_ok:
+        if (all_creds or dart_key) and vault_key_ok:
             pu = self._paper_url.text().strip() or DEFAULT_KIS_PAPER_BASE_URL_STR
             lu = self._live_url.text().strip() or DEFAULT_KIS_LIVE_BASE_URL_STR
             paper_block = {"app_key": pk, "app_secret": ps, "base_url": pu}
             live_block = {"app_key": lk, "app_secret": ls, "base_url": lu}
             merged: dict[str, Any] = {
                 "schema": 1,
-                ProfileKind.PAPER.value: dict(paper_block),
-                ProfileKind.LIVE.value: dict(live_block),
+                ProfileKind.PAPER.value: dict(paper_block) if all_creds else {},
+                ProfileKind.LIVE.value: dict(live_block) if all_creds else {},
             }
             try:
                 uvp = user_kis_vault_path()
@@ -193,18 +207,23 @@ class SettingsDialog(QDialog):
                         deep_merge_vault(old, merged)
                         merged = old
                         merged.setdefault("schema", 1)
-                merged[ProfileKind.PAPER.value] = dict(paper_block)
-                merged[ProfileKind.LIVE.value] = dict(live_block)
+                if all_creds:
+                    merged[ProfileKind.PAPER.value] = dict(paper_block)
+                    merged[ProfileKind.LIVE.value] = dict(live_block)
+                if dart_key:
+                    merged.setdefault("dart", {})
+                    if isinstance(merged.get("dart"), dict):
+                        merged["dart"]["api_key"] = dart_key
                 write_kis_vault(merged, user_kis_vault_path())
             except KisVaultError as e:
                 QMessageBox.critical(self, "저장 오류", str(e))
                 return
             QMessageBox.information(self, "저장", "계좌·모드와 암호 저장 파일을 갱신했습니다.")
-        elif all_creds and not vault_key_ok:
+        elif (all_creds or dart_key) and not vault_key_ok:
             QMessageBox.warning(
                 self,
                 "저장 안내",
-                "로그인 정보는 모두 적었지만, 암호 보안키가 없어 암호 파일에는 넣지 않았습니다.\n"
+                "암호 보안키가 없어 DART/로그인 정보는 암호 파일에 저장하지 않았습니다.\n"
                 "계좌와 시작 모드만 저장했습니다.",
             )
         elif partial and not all_creds:

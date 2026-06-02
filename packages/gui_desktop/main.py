@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QTimer
 
 from gui_desktop.env_bootstrap import default_dotenv_search_paths, load_optional_dotenv
 from gui_desktop.hts_styles import apply_app_style
@@ -75,4 +76,7 @@ def main() -> None:
     mw = MainWindow()
     mw.resize(1100, 720)
     mw.show()
+    smoke = float(__import__("os").environ.get("AST_GUI_SMOKE_SEC", "0") or "0")
+    if smoke > 0:
+        QTimer.singleShot(int(smoke * 1000), app.quit)
     raise SystemExit(app.exec())
