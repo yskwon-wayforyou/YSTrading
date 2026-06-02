@@ -37,6 +37,13 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: pytest tests/scenario/test_report_framework_smoke.py -v --tb=short
+      - name: Upload scenario HTML reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenario-html-reports-${{ matrix.python-version }}
+          path: artifacts/test-reports/**
+          if-no-files-found: ignore
 
   ml-smoke:
     runs-on: ubuntu-latest

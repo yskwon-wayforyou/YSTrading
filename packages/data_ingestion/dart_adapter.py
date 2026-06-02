@@ -6,6 +6,8 @@ from typing import Any
 
 
 def fetch_disclosure_stub(symbol: str, *, limit: int = 5) -> list[dict[str, Any]]:
+    if limit <= 0:
+        return []
     return [
         {
             "symbol": symbol,
