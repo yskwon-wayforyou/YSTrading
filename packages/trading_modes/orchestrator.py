@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 
 from trading_modes.approval_gate import ApprovalGate
 from trading_modes.daytrade.heuristic import DaytradeHeuristic
@@ -22,7 +22,7 @@ from trading_modes.longterm.scorer import LongtermScorer
 from trading_modes.nl_command.parser import NlCommandService
 
 OrderSubmitFn = Callable[[SubmitOrderCommand], OrderResultDTO]
-InferenceFn = Callable[[dict[str, Any]], ActionProposalDTO | None]
+InferenceFn = Callable[[dict[str, Any]], Optional[ActionProposalDTO]]
 
 
 @dataclass
@@ -31,8 +31,8 @@ class ModeOrchestrator:
     daytrade: DaytradeHeuristic = field(default_factory=DaytradeHeuristic)
     longterm: LongtermScorer = field(default_factory=LongtermScorer)
     nl_command: NlCommandService = field(default_factory=NlCommandService)
-    submit_order: OrderSubmitFn | None = None
-    run_inference: InferenceFn | None = None
+    submit_order: Optional[OrderSubmitFn] = None
+    run_inference: Optional[InferenceFn] = None
 
     def on_mode_action(self, mode: TradingMode, action: ModeActionDTO) -> ModeActionResultDTO:
         if mode == TradingMode.MANUAL:
