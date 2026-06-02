@@ -64,7 +64,7 @@
 | P2-01 | yst_ui shell·mode rail | done | — | — | main | gui MainShell | |
 | P2-02 | 프로필 paper/live | done | — | — | main | UC-001 | |
 | P2-03 | SCR-ORDER | verified | 2026-06-02 | 2026-06-02 | cursor/implement-m1-through-m5-2fd9 | UC-002 scenario | OrderViewModel+orchestrator |
-| P2-04 | SCR-HOME | todo | | | | | |
+| P2-04 | SCR-HOME | verified | 2026-06-02 | 2026-06-02 | main | UC-003 scenario | DashboardPanel + report |
 | P2-05 | TierFooter | verified | 2026-06-02 | 2026-06-02 | cursor/implement-m1-through-m5-2fd9 | unit+gui | statusBar TierFooter |
 
 ---
@@ -74,6 +74,20 @@
 | ID | 작업 | 상태 | 시작 | 완료 | 커밋/PR | 테스트 | 비고 |
 |----|------|------|------|------|---------|--------|------|
 | P2-06 | ApprovalGate GUI | verified | 2026-06-02 | 2026-06-02 | cursor/implement-m1-through-m5-2fd9 | UC-006 scenario | ApprovalQueueWidget |
+
+---
+
+## Phase 3 — M3
+
+| ID | 작업 | 상태 | 시작 | 완료 | 커밋/PR | 테스트 | 비고 |
+|----|------|------|------|------|---------|--------|------|
+| P3-01 | Tier0 ETL | in_progress | 2026-06-02 | | main | NBDE | persist_bars_1d, parquet/csv |
+| P3-02 | Tier1 ETL | in_progress | 2026-06-02 | | main | NBDE | fill_minute_gaps |
+| P3-03 | DART/RSS | in_progress | 2026-06-02 | | main | NBDE | dart_adapter stub + rules |
+| P3-04 | CrossmodalJoiner | todo | | | | | |
+| P3-05 | Daytrade | todo | | | | | |
+| P3-06 | Longterm | todo | | | | | |
+| P3-07 | features_alpha | todo | | | | | |
 
 ---
 
