@@ -105,6 +105,8 @@
 | TST-001 | `implementation/TST-001-testing-strategy.md` | TDD·pytest·NBDE·시나리오 |
 | TST-002 | `implementation/TST-002-scenario-html-report.md` | 시나리오 HTML 리포트·스크린샷 |
 | OPS-005 | `operations/OPS-005-backtest-procedure.md` | 백테스트·paper 검증 절차 |
+| OPS-006 | `operations/OPS-006-kis-openapi-catalog.md` | KIS OpenAPI 전체 카탈로그·화면 매핑 |
+| UI-007 | `ui/UI-007-kis-api-hub-storyboard.md` | KIS API 허브 UI 콘티 |
 | ADR-011 | `adr/ADR-011-android-voice-nl-trading.md` | Android 음성·NL 매매 |
 | UC-013 | `usecase/UC-013-voice-nl-trading-android.md` | UC-013 음성·자연어 매매 |
 | DOM-013 | `domain/DOM-013-voice-nl-domain.md` | UC-013 도메인 |

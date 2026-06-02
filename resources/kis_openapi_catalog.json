@@ -1,0 +1,3395 @@
+{
+  "source": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm",
+  "generated_by": "scripts/generate_kis_openapi_catalog.py",
+  "categories": {
+    "auth": {
+      "count": 2,
+      "apis": [
+        {
+          "api_id": "auth_token",
+          "category": "auth",
+          "status": "implemented",
+          "screen": "자동(연결 확인)",
+          "method": "POST",
+          "path": "/oauth2/tokenP",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/auth/auth_token",
+          "code": "packages/kis_core/auth.py"
+        },
+        {
+          "api_id": "auth_ws_token",
+          "category": "auth",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/oauth2/Approval",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/auth/auth_ws_token"
+        }
+      ]
+    },
+    "domestic_stock": {
+      "count": 156,
+      "apis": [
+        {
+          "api_id": "after_hour_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(잔고·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/after-hour-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/after_hour_balance"
+        },
+        {
+          "api_id": "asking_price_krx",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/asking_price_krx"
+        },
+        {
+          "api_id": "asking_price_nxt",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/asking_price_nxt"
+        },
+        {
+          "api_id": "asking_price_total",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/asking_price_total"
+        },
+        {
+          "api_id": "bulk_trans_num",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/bulk-trans-num",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/bulk_trans_num"
+        },
+        {
+          "api_id": "capture_uplowprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/capture-uplowprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/capture_uplowprice"
+        },
+        {
+          "api_id": "ccnl_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ccnl_krx"
+        },
+        {
+          "api_id": "ccnl_notice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ccnl_notice"
+        },
+        {
+          "api_id": "ccnl_nxt",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ccnl_nxt"
+        },
+        {
+          "api_id": "ccnl_total",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ccnl_total"
+        },
+        {
+          "api_id": "chk_holiday",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/chk-holiday",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/chk_holiday"
+        },
+        {
+          "api_id": "comp_interest",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/comp-interest",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/comp_interest"
+        },
+        {
+          "api_id": "comp_program_trade_daily",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/comp-program-trade-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/comp_program_trade_daily"
+        },
+        {
+          "api_id": "comp_program_trade_today",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/comp-program-trade-today",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/comp_program_trade_today"
+        },
+        {
+          "api_id": "credit_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(잔고·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/credit-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/credit_balance"
+        },
+        {
+          "api_id": "credit_by_company",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/credit-by-company",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/credit_by_company"
+        },
+        {
+          "api_id": "daily_credit_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(잔고·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/daily-credit-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/daily_credit_balance"
+        },
+        {
+          "api_id": "daily_loan_trans",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/daily-loan-trans",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/daily_loan_trans"
+        },
+        {
+          "api_id": "daily_short_sale",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/daily-short-sale",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/daily_short_sale"
+        },
+        {
+          "api_id": "disparity",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/disparity",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/disparity"
+        },
+        {
+          "api_id": "dividend_rate",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/dividend-rate",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/dividend_rate"
+        },
+        {
+          "api_id": "estimate_perform",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/estimate-perform",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/estimate_perform"
+        },
+        {
+          "api_id": "exp_ccnl_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_ccnl_krx"
+        },
+        {
+          "api_id": "exp_ccnl_nxt",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_ccnl_nxt"
+        },
+        {
+          "api_id": "exp_ccnl_total",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_ccnl_total"
+        },
+        {
+          "api_id": "exp_closing_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/exp-closing-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_closing_price"
+        },
+        {
+          "api_id": "exp_index_trend",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/exp-index-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_index_trend"
+        },
+        {
+          "api_id": "exp_price_trend",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/exp-price-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_price_trend"
+        },
+        {
+          "api_id": "exp_total_index",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/exp-total-index",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_total_index"
+        },
+        {
+          "api_id": "exp_trans_updown",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/exp-trans-updown",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/exp_trans_updown"
+        },
+        {
+          "api_id": "finance_balance_sheet",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(잔고·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/balance-sheet",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_balance_sheet"
+        },
+        {
+          "api_id": "finance_financial_ratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/financial-ratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_financial_ratio"
+        },
+        {
+          "api_id": "finance_growth_ratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/growth-ratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_growth_ratio"
+        },
+        {
+          "api_id": "finance_income_statement",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/income-statement",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_income_statement"
+        },
+        {
+          "api_id": "finance_other_major_ratios",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/other-major-ratios",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_other_major_ratios"
+        },
+        {
+          "api_id": "finance_profit_ratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/profit-ratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_profit_ratio"
+        },
+        {
+          "api_id": "finance_ratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/finance-ratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_ratio"
+        },
+        {
+          "api_id": "finance_stability_ratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/finance/stability-ratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/finance_stability_ratio"
+        },
+        {
+          "api_id": "fluctuation",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/fluctuation",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/fluctuation"
+        },
+        {
+          "api_id": "foreign_institution_total",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/foreign-institution-total",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/foreign_institution_total"
+        },
+        {
+          "api_id": "frgnmem_pchs_trend",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/frgnmem-pchs-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/frgnmem_pchs_trend"
+        },
+        {
+          "api_id": "frgnmem_trade_estimate",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/frgnmem-trade-estimate",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/frgnmem_trade_estimate"
+        },
+        {
+          "api_id": "frgnmem_trade_trend",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/frgnmem-trade-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/frgnmem_trade_trend"
+        },
+        {
+          "api_id": "hts_top_view",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/hts-top-view",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/hts_top_view"
+        },
+        {
+          "api_id": "index_ccnl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/index_ccnl"
+        },
+        {
+          "api_id": "index_exp_ccnl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/index_exp_ccnl"
+        },
+        {
+          "api_id": "index_program_trade",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/index_program_trade"
+        },
+        {
+          "api_id": "inquire_account_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-account-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_account_balance"
+        },
+        {
+          "api_id": "inquire_asking_price_exp_ccn",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-asking-price-exp-ccn",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_asking_price_exp_ccn"
+        },
+        {
+          "api_id": "inquire_balance",
+          "category": "domestic_stock",
+          "status": "implemented",
+          "screen": "현황 · 잔고",
+          "method": "GET",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_balance",
+          "code": "packages/kis_core/domestic/balance.py"
+        },
+        {
+          "api_id": "inquire_balance_rlz_pl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-balance-rlz-pl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_balance_rlz_pl"
+        },
+        {
+          "api_id": "inquire_ccnl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_ccnl"
+        },
+        {
+          "api_id": "inquire_credit_psamount",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-credit-psamount",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_credit_psamount"
+        },
+        {
+          "api_id": "inquire_daily_ccld",
+          "category": "domestic_stock",
+          "status": "implemented",
+          "screen": "주문 조회",
+          "method": "GET",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-daily-ccld",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_daily_ccld",
+          "code": "packages/kis_core/domestic/daily_ccld.py"
+        },
+        {
+          "api_id": "inquire_daily_indexchartprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-daily-indexchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_daily_indexchartprice"
+        },
+        {
+          "api_id": "inquire_daily_itemchartprice",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(차트·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_daily_itemchartprice"
+        },
+        {
+          "api_id": "inquire_daily_overtimeprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-daily-overtimeprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_daily_overtimeprice"
+        },
+        {
+          "api_id": "inquire_daily_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-daily-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_daily_price"
+        },
+        {
+          "api_id": "inquire_daily_trade_volume",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-daily-trade-volume",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_daily_trade_volume"
+        },
+        {
+          "api_id": "inquire_elw_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-elw-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_elw_price"
+        },
+        {
+          "api_id": "inquire_index_category_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-index-category-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_index_category_price"
+        },
+        {
+          "api_id": "inquire_index_daily_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-index-daily-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_index_daily_price"
+        },
+        {
+          "api_id": "inquire_index_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-index-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_index_price"
+        },
+        {
+          "api_id": "inquire_index_tickprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-index-tickprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_index_tickprice"
+        },
+        {
+          "api_id": "inquire_index_timeprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-index-timeprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_index_timeprice"
+        },
+        {
+          "api_id": "inquire_investor",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-investor",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_investor"
+        },
+        {
+          "api_id": "inquire_investor_daily_by_market",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-investor-daily-by-market",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_investor_daily_by_market"
+        },
+        {
+          "api_id": "inquire_investor_time_by_market",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-investor-time-by-market",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_investor_time_by_market"
+        },
+        {
+          "api_id": "inquire_member",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-member",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_member"
+        },
+        {
+          "api_id": "inquire_member_daily",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-member-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_member_daily"
+        },
+        {
+          "api_id": "inquire_overtime_asking_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-overtime-asking-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_overtime_asking_price"
+        },
+        {
+          "api_id": "inquire_overtime_price",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-overtime-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_overtime_price"
+        },
+        {
+          "api_id": "inquire_period_profit",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-period-profit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_period_profit"
+        },
+        {
+          "api_id": "inquire_period_trade_profit",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-period-trade-profit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_period_trade_profit"
+        },
+        {
+          "api_id": "inquire_price",
+          "category": "domestic_stock",
+          "status": "implemented",
+          "screen": "종목 조회",
+          "method": "GET",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_price",
+          "code": "packages/kis_core/domestic/quote_rest.py"
+        },
+        {
+          "api_id": "inquire_price_2",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-price-2",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_price_2"
+        },
+        {
+          "api_id": "inquire_psbl_order",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-psbl-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_psbl_order"
+        },
+        {
+          "api_id": "inquire_psbl_rvsecncl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-psbl-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_psbl_rvsecncl"
+        },
+        {
+          "api_id": "inquire_psbl_sell",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/inquire-psbl-sell",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_psbl_sell"
+        },
+        {
+          "api_id": "inquire_time_dailychartprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-time-dailychartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_time_dailychartprice"
+        },
+        {
+          "api_id": "inquire_time_indexchartprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-time-indexchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_time_indexchartprice"
+        },
+        {
+          "api_id": "inquire_time_itemchartprice",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(분봉·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-time-itemchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_time_itemchartprice"
+        },
+        {
+          "api_id": "inquire_time_itemconclusion",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-time-itemconclusion",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_time_itemconclusion"
+        },
+        {
+          "api_id": "inquire_time_overtimeconclusion",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-time-overtimeconclusion",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_time_overtimeconclusion"
+        },
+        {
+          "api_id": "inquire_vi_status",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/inquire-vi-status",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/inquire_vi_status"
+        },
+        {
+          "api_id": "intgr_margin",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/intgr-margin",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/intgr_margin"
+        },
+        {
+          "api_id": "intstock_grouplist",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/intstock-grouplist",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/intstock_grouplist"
+        },
+        {
+          "api_id": "intstock_multprice",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/intstock-multprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/intstock_multprice"
+        },
+        {
+          "api_id": "intstock_stocklist_by_group",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/intstock-stocklist-by-group",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/intstock_stocklist_by_group"
+        },
+        {
+          "api_id": "invest_opbysec",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/invest-opbysec",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/invest_opbysec"
+        },
+        {
+          "api_id": "invest_opinion",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/invest-opinion",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/invest_opinion"
+        },
+        {
+          "api_id": "investor_program_trade_today",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/investor-program-trade-today",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/investor_program_trade_today"
+        },
+        {
+          "api_id": "investor_trade_by_stock_daily",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/investor-trade-by-stock-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/investor_trade_by_stock_daily"
+        },
+        {
+          "api_id": "investor_trend_estimate",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/investor-trend-estimate",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/investor_trend_estimate"
+        },
+        {
+          "api_id": "ksdinfo_bonus_issue",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/bonus-issue",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_bonus_issue"
+        },
+        {
+          "api_id": "ksdinfo_cap_dcrs",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/cap-dcrs",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_cap_dcrs"
+        },
+        {
+          "api_id": "ksdinfo_dividend",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/dividend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_dividend"
+        },
+        {
+          "api_id": "ksdinfo_forfeit",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/forfeit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_forfeit"
+        },
+        {
+          "api_id": "ksdinfo_list_info",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/list-info",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_list_info"
+        },
+        {
+          "api_id": "ksdinfo_mand_deposit",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/mand-deposit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_mand_deposit"
+        },
+        {
+          "api_id": "ksdinfo_merger_split",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/merger-split",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_merger_split"
+        },
+        {
+          "api_id": "ksdinfo_paidin_capin",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/paidin-capin",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_paidin_capin"
+        },
+        {
+          "api_id": "ksdinfo_pub_offer",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/pub-offer",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_pub_offer"
+        },
+        {
+          "api_id": "ksdinfo_purreq",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/purreq",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_purreq"
+        },
+        {
+          "api_id": "ksdinfo_rev_split",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/rev-split",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_rev_split"
+        },
+        {
+          "api_id": "ksdinfo_sharehld_meet",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ksdinfo/sharehld-meet",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/ksdinfo_sharehld_meet"
+        },
+        {
+          "api_id": "lendable_by_company",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/lendable-by-company",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/lendable_by_company"
+        },
+        {
+          "api_id": "market_cap",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/market-cap",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/market_cap"
+        },
+        {
+          "api_id": "market_status_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/market_status_krx"
+        },
+        {
+          "api_id": "market_status_nxt",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/market_status_nxt"
+        },
+        {
+          "api_id": "market_status_total",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/market_status_total"
+        },
+        {
+          "api_id": "market_time",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/market-time",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/market_time"
+        },
+        {
+          "api_id": "market_value",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/market-value",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/market_value"
+        },
+        {
+          "api_id": "member_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/member_krx"
+        },
+        {
+          "api_id": "member_nxt",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/member_nxt"
+        },
+        {
+          "api_id": "member_total",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/member_total"
+        },
+        {
+          "api_id": "mktfunds",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/mktfunds",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/mktfunds"
+        },
+        {
+          "api_id": "near_new_highlow",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/near-new-highlow",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/near_new_highlow"
+        },
+        {
+          "api_id": "news_title",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/news-title",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/news_title"
+        },
+        {
+          "api_id": "order_cash",
+          "category": "domestic_stock",
+          "status": "implemented",
+          "screen": "매매·주문",
+          "method": "POST",
+          "path": "/uapi/domestic-stock/v1/trading/order-cash",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/order_cash",
+          "code": "packages/kis_core/services/orders.py"
+        },
+        {
+          "api_id": "order_credit",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/order-credit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/order_credit"
+        },
+        {
+          "api_id": "order_resv",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/order-resv",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/order_resv"
+        },
+        {
+          "api_id": "order_resv_ccnl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/order-resv-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/order_resv_ccnl"
+        },
+        {
+          "api_id": "order_resv_rvsecncl",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/order-resv-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/order_resv_rvsecncl"
+        },
+        {
+          "api_id": "order_rvsecncl",
+          "category": "domestic_stock",
+          "status": "menu_stub",
+          "screen": "매매·주문(정정·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/order-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/order_rvsecncl"
+        },
+        {
+          "api_id": "overtime_asking_price_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/overtime_asking_price_krx"
+        },
+        {
+          "api_id": "overtime_ccnl_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/overtime_ccnl_krx"
+        },
+        {
+          "api_id": "overtime_exp_ccnl_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/overtime_exp_ccnl_krx"
+        },
+        {
+          "api_id": "overtime_exp_trans_fluct",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/overtime-exp-trans-fluct",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/overtime_exp_trans_fluct"
+        },
+        {
+          "api_id": "overtime_fluctuation",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/overtime-fluctuation",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/overtime_fluctuation"
+        },
+        {
+          "api_id": "overtime_volume",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/overtime-volume",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/overtime_volume"
+        },
+        {
+          "api_id": "pbar_tratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/pbar-tratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/pbar_tratio"
+        },
+        {
+          "api_id": "pension_inquire_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/pension/inquire-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/pension_inquire_balance"
+        },
+        {
+          "api_id": "pension_inquire_daily_ccld",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/pension/inquire-daily-ccld",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/pension_inquire_daily_ccld"
+        },
+        {
+          "api_id": "pension_inquire_deposit",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/pension/inquire-deposit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/pension_inquire_deposit"
+        },
+        {
+          "api_id": "pension_inquire_present_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/pension/inquire-present-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/pension_inquire_present_balance"
+        },
+        {
+          "api_id": "pension_inquire_psbl_order",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/pension/inquire-psbl-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/pension_inquire_psbl_order"
+        },
+        {
+          "api_id": "period_rights",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/trading/period-rights",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/period_rights"
+        },
+        {
+          "api_id": "prefer_disparate_ratio",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/prefer-disparate-ratio",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/prefer_disparate_ratio"
+        },
+        {
+          "api_id": "profit_asset_index",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/profit-asset-index",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/profit_asset_index"
+        },
+        {
+          "api_id": "program_trade_by_stock",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/program-trade-by-stock",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/program_trade_by_stock"
+        },
+        {
+          "api_id": "program_trade_by_stock_daily",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/program-trade-by-stock-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/program_trade_by_stock_daily"
+        },
+        {
+          "api_id": "program_trade_krx",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/program_trade_krx"
+        },
+        {
+          "api_id": "program_trade_nxt",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/program_trade_nxt"
+        },
+        {
+          "api_id": "program_trade_total",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/program_trade_total"
+        },
+        {
+          "api_id": "psearch_result",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/psearch-result",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/psearch_result"
+        },
+        {
+          "api_id": "psearch_title",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/psearch-title",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/psearch_title"
+        },
+        {
+          "api_id": "quote_balance",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(잔고·예정)",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/quote-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/quote_balance"
+        },
+        {
+          "api_id": "search_info",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/search-info",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/search_info"
+        },
+        {
+          "api_id": "search_stock_info",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/search-stock-info",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/search_stock_info"
+        },
+        {
+          "api_id": "short_sale",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/short-sale",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/short_sale"
+        },
+        {
+          "api_id": "top_interest_stock",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/top-interest-stock",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/top_interest_stock"
+        },
+        {
+          "api_id": "traded_by_company",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/traded-by-company",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/traded_by_company"
+        },
+        {
+          "api_id": "tradprt_byamt",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/tradprt-byamt",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/tradprt_byamt"
+        },
+        {
+          "api_id": "volume_power",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/ranking/volume-power",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/volume_power"
+        },
+        {
+          "api_id": "volume_rank",
+          "category": "domestic_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-stock/v1/quotations/volume-rank",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_stock/volume_rank"
+        }
+      ]
+    },
+    "domestic_bond": {
+      "count": 18,
+      "apis": [
+        {
+          "api_id": "avg_unit",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/avg-unit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/avg_unit"
+        },
+        {
+          "api_id": "bond_asking_price",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/bond_asking_price"
+        },
+        {
+          "api_id": "bond_ccnl",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/bond_ccnl"
+        },
+        {
+          "api_id": "bond_index_ccnl",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/bond_index_ccnl"
+        },
+        {
+          "api_id": "buy",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/buy",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/buy"
+        },
+        {
+          "api_id": "inquire_asking_price",
+          "category": "domestic_bond",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/inquire-asking-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_asking_price"
+        },
+        {
+          "api_id": "inquire_balance",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/inquire-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_balance"
+        },
+        {
+          "api_id": "inquire_ccnl",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/inquire-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_ccnl"
+        },
+        {
+          "api_id": "inquire_daily_ccld",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/inquire-daily-ccld",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_daily_ccld"
+        },
+        {
+          "api_id": "inquire_daily_itemchartprice",
+          "category": "domestic_bond",
+          "status": "menu_stub",
+          "screen": "종목 조회(차트·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/inquire-daily-itemchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_daily_itemchartprice"
+        },
+        {
+          "api_id": "inquire_daily_price",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/inquire-daily-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_daily_price"
+        },
+        {
+          "api_id": "inquire_price",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/inquire-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_price"
+        },
+        {
+          "api_id": "inquire_psbl_order",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/inquire-psbl-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_psbl_order"
+        },
+        {
+          "api_id": "inquire_psbl_rvsecncl",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/inquire-psbl-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/inquire_psbl_rvsecncl"
+        },
+        {
+          "api_id": "issue_info",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/issue-info",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/issue_info"
+        },
+        {
+          "api_id": "order_rvsecncl",
+          "category": "domestic_bond",
+          "status": "menu_stub",
+          "screen": "매매·주문(정정·예정)",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/order-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/order_rvsecncl"
+        },
+        {
+          "api_id": "search_bond_info",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/quotations/search-bond-info",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/search_bond_info"
+        },
+        {
+          "api_id": "sell",
+          "category": "domestic_bond",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-bond/v1/trading/sell",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_bond/sell"
+        }
+      ]
+    },
+    "domestic_futureoption": {
+      "count": 43,
+      "apis": [
+        {
+          "api_id": "commodity_futures_realtime_conclusion",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/commodity_futures_realtime_conclusion"
+        },
+        {
+          "api_id": "commodity_futures_realtime_quote",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/commodity_futures_realtime_quote"
+        },
+        {
+          "api_id": "display_board_callput",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/display-board-callput",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/display_board_callput"
+        },
+        {
+          "api_id": "display_board_futures",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/display-board-futures",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/display_board_futures"
+        },
+        {
+          "api_id": "display_board_option_list",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/display-board-option-list",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/display_board_option_list"
+        },
+        {
+          "api_id": "display_board_top",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/display-board-top",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/display_board_top"
+        },
+        {
+          "api_id": "exp_price_trend",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/exp-price-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/exp_price_trend"
+        },
+        {
+          "api_id": "fuopt_ccnl_notice",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/fuopt_ccnl_notice"
+        },
+        {
+          "api_id": "futures_exp_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/futures_exp_ccnl"
+        },
+        {
+          "api_id": "index_futures_realtime_conclusion",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/index_futures_realtime_conclusion"
+        },
+        {
+          "api_id": "index_futures_realtime_quote",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/index_futures_realtime_quote"
+        },
+        {
+          "api_id": "index_option_realtime_conclusion",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/index_option_realtime_conclusion"
+        },
+        {
+          "api_id": "index_option_realtime_quote",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/index_option_realtime_quote"
+        },
+        {
+          "api_id": "inquire_asking_price",
+          "category": "domestic_futureoption",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/inquire-asking-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_asking_price"
+        },
+        {
+          "api_id": "inquire_balance",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_balance"
+        },
+        {
+          "api_id": "inquire_balance_settlement_pl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-balance-settlement-pl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_balance_settlement_pl"
+        },
+        {
+          "api_id": "inquire_balance_valuation_pl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-balance-valuation-pl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_balance_valuation_pl"
+        },
+        {
+          "api_id": "inquire_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_ccnl"
+        },
+        {
+          "api_id": "inquire_ccnl_bstime",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-ccnl-bstime",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_ccnl_bstime"
+        },
+        {
+          "api_id": "inquire_daily_amount_fee",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-daily-amount-fee",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_daily_amount_fee"
+        },
+        {
+          "api_id": "inquire_daily_fuopchartprice",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/inquire-daily-fuopchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_daily_fuopchartprice"
+        },
+        {
+          "api_id": "inquire_deposit",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-deposit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_deposit"
+        },
+        {
+          "api_id": "inquire_ngt_balance",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-ngt-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_ngt_balance"
+        },
+        {
+          "api_id": "inquire_ngt_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-ngt-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_ngt_ccnl"
+        },
+        {
+          "api_id": "inquire_price",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/inquire-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_price"
+        },
+        {
+          "api_id": "inquire_psbl_ngt_order",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-psbl-ngt-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_psbl_ngt_order"
+        },
+        {
+          "api_id": "inquire_psbl_order",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/inquire-psbl-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_psbl_order"
+        },
+        {
+          "api_id": "inquire_time_fuopchartprice",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/quotations/inquire-time-fuopchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/inquire_time_fuopchartprice"
+        },
+        {
+          "api_id": "krx_ngt_futures_asking_price",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_futures_asking_price"
+        },
+        {
+          "api_id": "krx_ngt_futures_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_futures_ccnl"
+        },
+        {
+          "api_id": "krx_ngt_futures_ccnl_notice",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_futures_ccnl_notice"
+        },
+        {
+          "api_id": "krx_ngt_option_asking_price",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_option_asking_price"
+        },
+        {
+          "api_id": "krx_ngt_option_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_option_ccnl"
+        },
+        {
+          "api_id": "krx_ngt_option_exp_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_option_exp_ccnl"
+        },
+        {
+          "api_id": "krx_ngt_option_notice",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/krx_ngt_option_notice"
+        },
+        {
+          "api_id": "ngt_margin_detail",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/ngt-margin-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/ngt_margin_detail"
+        },
+        {
+          "api_id": "option_exp_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/option_exp_ccnl"
+        },
+        {
+          "api_id": "order",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/order"
+        },
+        {
+          "api_id": "order_rvsecncl",
+          "category": "domestic_futureoption",
+          "status": "menu_stub",
+          "screen": "매매·주문(정정·예정)",
+          "method": "",
+          "path": "/uapi/domestic-futureoption/v1/trading/order-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/order_rvsecncl"
+        },
+        {
+          "api_id": "stock_futures_realtime_conclusion",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/stock_futures_realtime_conclusion"
+        },
+        {
+          "api_id": "stock_futures_realtime_quote",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/stock_futures_realtime_quote"
+        },
+        {
+          "api_id": "stock_option_asking_price",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/stock_option_asking_price"
+        },
+        {
+          "api_id": "stock_option_ccnl",
+          "category": "domestic_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/domestic_futureoption/stock_option_ccnl"
+        }
+      ]
+    },
+    "overseas_stock": {
+      "count": 50,
+      "apis": [
+        {
+          "api_id": "algo_ordno",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/algo-ordno",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/algo_ordno"
+        },
+        {
+          "api_id": "asking_price",
+          "category": "overseas_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/asking_price"
+        },
+        {
+          "api_id": "brknews_title",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/brknews-title",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/brknews_title"
+        },
+        {
+          "api_id": "ccnl_notice",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/ccnl_notice"
+        },
+        {
+          "api_id": "colable_by_company",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/colable-by-company",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/colable_by_company"
+        },
+        {
+          "api_id": "countries_holiday",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/quotations/countries-holiday",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/countries_holiday"
+        },
+        {
+          "api_id": "dailyprice",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/dailyprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/dailyprice"
+        },
+        {
+          "api_id": "daytime_order",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/daytime-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/daytime_order"
+        },
+        {
+          "api_id": "daytime_order_rvsecncl",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/daytime-order-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/daytime_order_rvsecncl"
+        },
+        {
+          "api_id": "delayed_asking_price_asia",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/delayed_asking_price_asia"
+        },
+        {
+          "api_id": "delayed_ccnl",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/delayed_ccnl"
+        },
+        {
+          "api_id": "foreign_margin",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/foreign-margin",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/foreign_margin"
+        },
+        {
+          "api_id": "industry_price",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/industry-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/industry_price"
+        },
+        {
+          "api_id": "industry_theme",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/industry-theme",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/industry_theme"
+        },
+        {
+          "api_id": "inquire_algo_ccnl",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-algo-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_algo_ccnl"
+        },
+        {
+          "api_id": "inquire_asking_price",
+          "category": "overseas_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/inquire-asking-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_asking_price"
+        },
+        {
+          "api_id": "inquire_balance",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_balance"
+        },
+        {
+          "api_id": "inquire_ccnl",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_ccnl"
+        },
+        {
+          "api_id": "inquire_daily_chartprice",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/inquire-daily-chartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_daily_chartprice"
+        },
+        {
+          "api_id": "inquire_nccs",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-nccs",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_nccs"
+        },
+        {
+          "api_id": "inquire_paymt_stdr_balance",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-paymt-stdr-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_paymt_stdr_balance"
+        },
+        {
+          "api_id": "inquire_period_profit",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-period-profit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_period_profit"
+        },
+        {
+          "api_id": "inquire_period_trans",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-period-trans",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_period_trans"
+        },
+        {
+          "api_id": "inquire_present_balance",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-present-balance",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_present_balance"
+        },
+        {
+          "api_id": "inquire_psamount",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/inquire-psamount",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_psamount"
+        },
+        {
+          "api_id": "inquire_search",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/inquire-search",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_search"
+        },
+        {
+          "api_id": "inquire_time_indexchartprice",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/inquire-time-indexchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_time_indexchartprice"
+        },
+        {
+          "api_id": "inquire_time_itemchartprice",
+          "category": "overseas_stock",
+          "status": "menu_stub",
+          "screen": "종목 조회(분봉·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/inquire-time-itemchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/inquire_time_itemchartprice"
+        },
+        {
+          "api_id": "market_cap",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/market-cap",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/market_cap"
+        },
+        {
+          "api_id": "new_highlow",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/new-highlow",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/new_highlow"
+        },
+        {
+          "api_id": "news_title",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/news-title",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/news_title"
+        },
+        {
+          "api_id": "order",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/order"
+        },
+        {
+          "api_id": "order_resv",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/order-resv",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/order_resv"
+        },
+        {
+          "api_id": "order_resv_ccnl",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/order-resv-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/order_resv_ccnl"
+        },
+        {
+          "api_id": "order_resv_list",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/order-resv-list",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/order_resv_list"
+        },
+        {
+          "api_id": "order_rvsecncl",
+          "category": "overseas_stock",
+          "status": "menu_stub",
+          "screen": "매매·주문(정정·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/trading/order-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/order_rvsecncl"
+        },
+        {
+          "api_id": "period_rights",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/period-rights",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/period_rights"
+        },
+        {
+          "api_id": "price",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/price"
+        },
+        {
+          "api_id": "price_detail",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/price-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/price_detail"
+        },
+        {
+          "api_id": "price_fluct",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/price-fluct",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/price_fluct"
+        },
+        {
+          "api_id": "quot_inquire_ccnl",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/inquire-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/quot_inquire_ccnl"
+        },
+        {
+          "api_id": "rights_by_ice",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/rights-by-ice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/rights_by_ice"
+        },
+        {
+          "api_id": "search_info",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-price/v1/quotations/search-info",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/search_info"
+        },
+        {
+          "api_id": "trade_growth",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/trade-growth",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/trade_growth"
+        },
+        {
+          "api_id": "trade_pbmn",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/trade-pbmn",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/trade_pbmn"
+        },
+        {
+          "api_id": "trade_turnover",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/trade-turnover",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/trade_turnover"
+        },
+        {
+          "api_id": "trade_vol",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/trade-vol",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/trade_vol"
+        },
+        {
+          "api_id": "updown_rate",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/updown-rate",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/updown_rate"
+        },
+        {
+          "api_id": "volume_power",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/volume-power",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/volume_power"
+        },
+        {
+          "api_id": "volume_surge",
+          "category": "overseas_stock",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-stock/v1/ranking/volume-surge",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_stock/volume_surge"
+        }
+      ]
+    },
+    "overseas_futureoption": {
+      "count": 35,
+      "apis": [
+        {
+          "api_id": "asking_price",
+          "category": "overseas_futureoption",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/asking_price"
+        },
+        {
+          "api_id": "ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/ccnl"
+        },
+        {
+          "api_id": "ccnl_notice",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/ccnl_notice"
+        },
+        {
+          "api_id": "daily_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/daily-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/daily_ccnl"
+        },
+        {
+          "api_id": "inquire_asking_price",
+          "category": "overseas_futureoption",
+          "status": "menu_stub",
+          "screen": "종목 조회(호가)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/inquire-asking-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_asking_price"
+        },
+        {
+          "api_id": "inquire_ccld",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-ccld",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_ccld"
+        },
+        {
+          "api_id": "inquire_daily_ccld",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-daily-ccld",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_daily_ccld"
+        },
+        {
+          "api_id": "inquire_daily_order",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-daily-order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_daily_order"
+        },
+        {
+          "api_id": "inquire_deposit",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-deposit",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_deposit"
+        },
+        {
+          "api_id": "inquire_period_ccld",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-period-ccld",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_period_ccld"
+        },
+        {
+          "api_id": "inquire_period_trans",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-period-trans",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_period_trans"
+        },
+        {
+          "api_id": "inquire_price",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/inquire-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_price"
+        },
+        {
+          "api_id": "inquire_psamount",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-psamount",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_psamount"
+        },
+        {
+          "api_id": "inquire_time_futurechartprice",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/inquire-time-futurechartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_time_futurechartprice"
+        },
+        {
+          "api_id": "inquire_time_optchartprice",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/inquire-time-optchartprice",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_time_optchartprice"
+        },
+        {
+          "api_id": "inquire_unpd",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/inquire-unpd",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/inquire_unpd"
+        },
+        {
+          "api_id": "investor_unpd_trend",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/investor-unpd-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/investor_unpd_trend"
+        },
+        {
+          "api_id": "margin_detail",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/margin-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/margin_detail"
+        },
+        {
+          "api_id": "market_time",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/market-time",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/market_time"
+        },
+        {
+          "api_id": "monthly_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/monthly-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/monthly_ccnl"
+        },
+        {
+          "api_id": "opt_asking_price",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-asking-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_asking_price"
+        },
+        {
+          "api_id": "opt_daily_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-daily-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_daily_ccnl"
+        },
+        {
+          "api_id": "opt_detail",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_detail"
+        },
+        {
+          "api_id": "opt_monthly_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-monthly-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_monthly_ccnl"
+        },
+        {
+          "api_id": "opt_price",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_price"
+        },
+        {
+          "api_id": "opt_tick_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-tick-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_tick_ccnl"
+        },
+        {
+          "api_id": "opt_weekly_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/opt-weekly-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/opt_weekly_ccnl"
+        },
+        {
+          "api_id": "order",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/order",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/order"
+        },
+        {
+          "api_id": "order_notice",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(주문·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/order_notice"
+        },
+        {
+          "api_id": "order_rvsecncl",
+          "category": "overseas_futureoption",
+          "status": "menu_stub",
+          "screen": "매매·주문(정정·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/trading/order-rvsecncl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/order_rvsecncl"
+        },
+        {
+          "api_id": "search_contract_detail",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/search-contract-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/search_contract_detail"
+        },
+        {
+          "api_id": "search_opt_detail",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/search-opt-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/search_opt_detail"
+        },
+        {
+          "api_id": "stock_detail",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/stock-detail",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/stock_detail"
+        },
+        {
+          "api_id": "tick_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/tick-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/tick_ccnl"
+        },
+        {
+          "api_id": "weekly_ccnl",
+          "category": "overseas_futureoption",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/overseas-futureoption/v1/quotations/weekly-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/overseas_futureoption/weekly_ccnl"
+        }
+      ]
+    },
+    "elw": {
+      "count": 24,
+      "apis": [
+        {
+          "api_id": "compare_stocks",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/compare-stocks",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/compare_stocks"
+        },
+        {
+          "api_id": "cond_search",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/cond-search",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/cond_search"
+        },
+        {
+          "api_id": "elw_asking_price",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/elw_asking_price"
+        },
+        {
+          "api_id": "elw_ccnl",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/elw_ccnl"
+        },
+        {
+          "api_id": "elw_exp_ccnl",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/elw_exp_ccnl"
+        },
+        {
+          "api_id": "expiration_stocks",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/expiration-stocks",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/expiration_stocks"
+        },
+        {
+          "api_id": "indicator",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/ranking/indicator",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/indicator"
+        },
+        {
+          "api_id": "indicator_trend_ccnl",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/indicator-trend-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/indicator_trend_ccnl"
+        },
+        {
+          "api_id": "indicator_trend_daily",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/indicator-trend-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/indicator_trend_daily"
+        },
+        {
+          "api_id": "indicator_trend_minute",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/indicator-trend-minute",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/indicator_trend_minute"
+        },
+        {
+          "api_id": "lp_trade_trend",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/lp-trade-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/lp_trade_trend"
+        },
+        {
+          "api_id": "newly_listed",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/newly-listed",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/newly_listed"
+        },
+        {
+          "api_id": "quick_change",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/ranking/quick-change",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/quick_change"
+        },
+        {
+          "api_id": "sensitivity",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/ranking/sensitivity",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/sensitivity"
+        },
+        {
+          "api_id": "sensitivity_trend_ccnl",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/sensitivity-trend-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/sensitivity_trend_ccnl"
+        },
+        {
+          "api_id": "sensitivity_trend_daily",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/sensitivity-trend-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/sensitivity_trend_daily"
+        },
+        {
+          "api_id": "udrl_asset_list",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/udrl-asset-list",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/udrl_asset_list"
+        },
+        {
+          "api_id": "udrl_asset_price",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/udrl-asset-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/udrl_asset_price"
+        },
+        {
+          "api_id": "updown_rate",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/ranking/updown-rate",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/updown_rate"
+        },
+        {
+          "api_id": "volatility_trend_ccnl",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/volatility-trend-ccnl",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/volatility_trend_ccnl"
+        },
+        {
+          "api_id": "volatility_trend_daily",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/volatility-trend-daily",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/volatility_trend_daily"
+        },
+        {
+          "api_id": "volatility_trend_minute",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/volatility-trend-minute",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/volatility_trend_minute"
+        },
+        {
+          "api_id": "volatility_trend_tick",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/quotations/volatility-trend-tick",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/volatility_trend_tick"
+        },
+        {
+          "api_id": "volume_rank",
+          "category": "elw",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/elw/v1/ranking/volume-rank",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/elw/volume_rank"
+        }
+      ]
+    },
+    "etfetn": {
+      "count": 6,
+      "apis": [
+        {
+          "api_id": "etf_nav_trend",
+          "category": "etfetn",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/etfetn/etf_nav_trend"
+        },
+        {
+          "api_id": "inquire_component_stock_price",
+          "category": "etfetn",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/etfetn/v1/quotations/inquire-component-stock-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/etfetn/inquire_component_stock_price"
+        },
+        {
+          "api_id": "inquire_price",
+          "category": "etfetn",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브(시세·예정)",
+          "method": "",
+          "path": "/uapi/etfetn/v1/quotations/inquire-price",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/etfetn/inquire_price"
+        },
+        {
+          "api_id": "nav_comparison_daily_trend",
+          "category": "etfetn",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/etfetn/v1/quotations/nav-comparison-daily-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/etfetn/nav_comparison_daily_trend"
+        },
+        {
+          "api_id": "nav_comparison_time_trend",
+          "category": "etfetn",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/etfetn/v1/quotations/nav-comparison-time-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/etfetn/nav_comparison_time_trend"
+        },
+        {
+          "api_id": "nav_comparison_trend",
+          "category": "etfetn",
+          "status": "catalog_only",
+          "screen": "KIS 기능 허브",
+          "method": "",
+          "path": "/uapi/etfetn/v1/quotations/nav-comparison-trend",
+          "title_ko": "",
+          "official_url": "https://github.com/koreainvestment/open-trading-api/tree/main/examples_llm/etfetn/nav_comparison_trend"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "total_apis": 334,
+    "implemented_in_app": 5
+  }
+}

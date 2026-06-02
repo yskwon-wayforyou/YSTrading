@@ -85,11 +85,12 @@ def test_uc_003_normal_dashboard_balance_and_strip(
     )
 
     qtbot.mouseClick(db.btn_balance, Qt.MouseButton.LeftButton)
-    qtbot.waitUntil(lambda: db._table.rowCount() >= 1, timeout=5000)
+    qtbot.waitUntil(lambda: db._table.rowCount() >= 2, timeout=5000)
 
     def step_balance() -> None:
-        assert db._table.item(0, 0) is not None
-        assert db._table.item(0, 0).text() == "005930"
+        # row 0: account header; holdings start from row 1
+        assert db._table.item(1, 0) is not None
+        assert db._table.item(1, 0).text() == "005930"
         assert db._kpi_val_tot.text() != "—"
 
     scenario_session.step(

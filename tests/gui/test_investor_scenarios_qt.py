@@ -79,7 +79,7 @@ def _trigger_screen_menu(main_window_tabs, plain: str) -> None:
 def test_ivs_shell_has_seven_tabs(main_window_tabs, qtbot) -> None:
     mw = main_window_tabs
     assert mw._tabs is not None
-    assert mw._tabs.count() == 7
+    assert mw._tabs.count() == 8
 
 
 @respx.mock
@@ -97,8 +97,9 @@ def test_ivs_dashboard_balance_fills_holdings(main_window_tabs, qtbot, monkeypat
     fill_valid_cano_for_orders(mw)
 
     qtbot.mouseClick(db.btn_balance, Qt.MouseButton.LeftButton)
-    qtbot.waitUntil(lambda: db._table.rowCount() >= 1, timeout=5000)
-    assert db._table.item(0, 0).text() == "005930"
+    qtbot.waitUntil(lambda: db._table.rowCount() >= 2, timeout=5000)
+    # row 0: account header; holdings start from row 1
+    assert db._table.item(1, 0).text() == "005930"
 
 
 @respx.mock

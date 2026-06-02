@@ -7,7 +7,7 @@ import respx
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox
 
-from gui.test_helpers import fill_paper_profile_fields
+from gui.test_helpers import fill_paper_profile_fields, fill_valid_cano_for_orders
 from kis_core.config import DEFAULT_KIS_PAPER_BASE_URL_STR
 
 BASE_P = DEFAULT_KIS_PAPER_BASE_URL_STR.rstrip("/")
@@ -53,10 +53,10 @@ def test_dashboard_table_after_balance(main_window_tabs, qtbot, monkeypatch) -> 
     assert db is not None
     mw._tabs.setCurrentWidget(db)
     fill_paper_profile_fields(mw)
-    db._cano.setText("12345678")
-    db._prdt.setText("01")
+    fill_valid_cano_for_orders(mw)
 
     qtbot.mouseClick(db.btn_balance, Qt.MouseButton.LeftButton)
-    qtbot.waitUntil(lambda: db._table.rowCount() >= 1, timeout=5000)
-    assert db._table.item(0, 0) is not None
-    assert db._table.item(0, 0).text() == "005930"
+    qtbot.waitUntil(lambda: db._table.rowCount() >= 2, timeout=5000)
+    # row 0: account header; holdings start from row 1
+    assert db._table.item(1, 0) is not None
+    assert db._table.item(1, 0).text() == "005930"

@@ -14,6 +14,7 @@ _QUICK_WIDGET_EXPORTS: tuple[str, ...] = (
     "_banner",
     "_prefs",
     "_vault_path_label",
+    "account_combo",
     "acnt_prdt",
     "artifact_dir",
     "btn_art_apply",
@@ -41,6 +42,7 @@ _QUICK_WIDGET_EXPORTS: tuple[str, ...] = (
     "profile",
     "px",
     "qty",
+    "refresh_account_combo",
     "set_profile_kind",
     "sym",
 )
@@ -56,6 +58,7 @@ class MainWindow(MainShell):
         for name in _QUICK_WIDGET_EXPORTS:
             setattr(self, name, getattr(q, name))
         self.open_settings = q.open_settings
+        self.refresh_account_combo = q.refresh_account_combo
 
 
 def _configure_app_logging() -> None:

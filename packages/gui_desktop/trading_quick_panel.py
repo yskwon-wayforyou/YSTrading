@@ -30,6 +30,11 @@ from PySide6.QtWidgets import (
 import gui_desktop.async_util as _async_gui
 from addons.host import AddonContext, AddonHost
 from event_store.sqlite_store import EventStore
+from gui_desktop.account_selector import (
+    collect_account_refs,
+    populate_account_combo,
+    sync_hidden_account_fields,
+)
 from gui_desktop.gui_settings import (
     load_gui_settings,
     persist_account_fields,
@@ -219,18 +224,22 @@ class TradingQuickPanel(QWidget):
         self.btn_ping.clicked.connect(self.on_ping_token)
         layout.addWidget(self.btn_ping)
 
-        acc = QHBoxLayout()
-        acc.addWidget(QLabel("계좌번호(8자리)"))
-        self.cano = QLineEdit()
-        self.cano.setPlaceholderText("예: 12345678")
-        acc.addWidget(self.cano)
-        acc.addWidget(QLabel("상품코드(2)"))
+        # Legacy fields (tests/order paths); not shown — use account_combo instead.
+        self.cano = QLineEdit(self._gui_settings.account_cano)
         self.acnt_prdt = QLineEdit(self._gui_settings.account_acnt_prdt_cd or "01")
-        acc.addWidget(self.acnt_prdt)
-        self.cano.setText(self._gui_settings.account_cano)
-        self.cano.editingFinished.connect(self._persist_account_prefs)
-        self.acnt_prdt.editingFinished.connect(self._persist_account_prefs)
+
+        acc = QHBoxLayout()
+        acc.addWidget(QLabel("계좌"))
+        self.account_combo = QComboBox()
+        self.account_combo.setMinimumWidth(160)
+        self.account_combo.currentIndexChanged.connect(self._on_account_combo_changed)
+        acc.addWidget(self.account_combo, stretch=1)
+        btn_acc_refresh = QPushButton("계좌 목록")
+        btn_acc_refresh.setToolTip("secrets·설정에서 계좌 목록을 다시 불러옵니다.")
+        btn_acc_refresh.clicked.connect(self.refresh_account_combo)
+        acc.addWidget(btn_acc_refresh)
         layout.addLayout(acc)
+        self.refresh_account_combo()
 
         self.btn_bal = QPushButton("통합잔고 조회")
         self.btn_bal.clicked.connect(self.on_balance)
@@ -471,13 +480,40 @@ class TradingQuickPanel(QWidget):
         pk = dlg.startup_profile_kind()
         self.profile.setCurrentIndex(1 if pk == ProfileKind.LIVE.value else 0)
         self.profile.blockSignals(False)
-        self.cano.setText(self._gui_settings.account_cano)
-        self.acnt_prdt.setText(self._gui_settings.account_acnt_prdt_cd or "01")
+        self.refresh_account_combo()
         self.refresh_banner()
         self._sync_profile_status()
         self._load_vault_into_form()
         self._refresh_vault_path_hint()
         return True
+
+    def refresh_account_combo(self) -> None:
+        from kis_core.domestic.accounts import KisAccountRef
+
+        select: KisAccountRef | None = None
+        cano = self.cano.text().strip()
+        prdt = (self.acnt_prdt.text().strip() or "01").strip() or "01"
+        if len(cano) == 8 and cano.isdigit() and len(prdt) == 2 and prdt.isdigit():
+            select = KisAccountRef(cano=cano, acnt_prdt_cd=prdt)
+        populate_account_combo(
+            self.account_combo,
+            profile_kind=self.current_profile_kind(),
+            select=select,
+        )
+        sync_hidden_account_fields(
+            self.account_combo,
+            cano_edit=self.cano,
+            prdt_edit=self.acnt_prdt,
+            persist=False,
+        )
+
+    def _on_account_combo_changed(self) -> None:
+        sync_hidden_account_fields(
+            self.account_combo,
+            cano_edit=self.cano,
+            prdt_edit=self.acnt_prdt,
+            persist=True,
+        )
 
     def _refresh_vault_path_hint(self) -> None:
         u = user_kis_vault_path()
@@ -589,6 +625,7 @@ class TradingQuickPanel(QWidget):
         profile_kind = self.current_profile_kind()
         save_startup_profile_kind(profile_kind)
         self._gui_settings.startup_profile_kind = profile_kind
+        self.refresh_account_combo()
         self.refresh_banner()
         self._sync_profile_status()
 
@@ -772,30 +809,44 @@ class TradingQuickPanel(QWidget):
             QMessageBox.critical(self, "실패", str(exc))
 
     def on_balance(self) -> None:
-        cano = self.cano.text().strip()
-        prdt = self.acnt_prdt.text().strip()
-        if len(cano) != 8 or not cano.isdigit():
-            QMessageBox.warning(self, "계좌번호", "8자리 숫자 계좌번호를 입력하세요.")
-            return
-        if len(prdt) != 2 or not prdt.isdigit():
-            QMessageBox.warning(self, "상품코드", "2자리 숫자 상품코드를 입력하세요.")
+        sync_hidden_account_fields(
+            self.account_combo,
+            cano_edit=self.cano,
+            prdt_edit=self.acnt_prdt,
+            persist=False,
+        )
+        refs = collect_account_refs(profile_kind=self.current_profile_kind())
+        if not refs:
+            cano_ui = self.cano.text().strip()
+            prdt_ui = (self.acnt_prdt.text().strip() or "01").strip() or "01"
+            if cano_ui and (len(cano_ui) != 8 or not cano_ui.isdigit()):
+                QMessageBox.warning(self, "계좌번호", "8자리 숫자 계좌번호를 입력하세요.")
+                return
+            if prdt_ui and (len(prdt_ui) != 2 or not prdt_ui.isdigit()):
+                QMessageBox.warning(self, "상품코드", "2자리 숫자 상품코드를 입력하세요.")
+                return
+            QMessageBox.warning(self, "계좌번호", "계좌를 찾지 못했습니다. (설정 또는 secrets.enc 확인)")
             return
         try:
             prof = self._build_profile_model()
             prof.validate_host_alignment(relaxed=False)
 
-            async def doit() -> dict:
+            async def doit_one(cano: str, prdt: str) -> dict:
                 async with KisHttpClient(prof) as cli:
                     return await inquire_integrated_balance(cli, cano=cano, acnt_prdt_cd=prdt)
 
-            out = _async_gui.run_blocking(doit())
-            self._audit("balance_ok", {"preview": str(out)[:2000]})
+            results: list[tuple[str, str, dict]] = []
+            for ref in refs:
+                out = _async_gui.run_blocking(doit_one(ref.cano, ref.acnt_prdt_cd))
+                results.append((ref.cano, ref.acnt_prdt_cd, out))
+
+            self._audit("balance_ok", {"accounts": [r[0] for r in results], "count": len(results)})
             h = getattr(self, "_home_dashboard", None)
             if h is not None:
-                apply_fn = getattr(h, "apply_balance_snapshot", None)
+                apply_fn = getattr(h, "apply_multi_balance_snapshots", None)
                 if callable(apply_fn):
-                    apply_fn(out)
-            QMessageBox.information(self, "잔고", json.dumps(out, ensure_ascii=False)[:1200])
+                    apply_fn(results)
+            QMessageBox.information(self, "잔고", f"조회 완료: {len(results)} 계좌")
         except Exception as exc:
             self._audit("balance_failed", {"error": str(exc)})
             QMessageBox.critical(self, "잔고 조회", str(exc))

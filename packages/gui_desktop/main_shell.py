@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QMainWindow, QMessageBox, QTabWidget, QWidget
 from gui_desktop.chart_panel import ChartPanel
 from gui_desktop.gui_settings import load_gui_settings
 from gui_desktop.history_pn_placeholder import HistoryPnPlaceholder
+from gui_desktop.kis_api_hub_panel import KisApiHubPanel
 from gui_desktop.hts_dashboard_panel import HtsDashboardPanel
 from gui_desktop.hts_environment_dialog import HtsEnvironmentDialog
 from gui_desktop.ml_model_panel import MLModelPanel
@@ -45,6 +46,7 @@ class MainShell(QMainWindow):
         self.history_panel: HistoryPnPlaceholder | None = None
         self.order_extras: OrderExtrasPanel | None = None
         self.ml_model_panel: MLModelPanel | None = None
+        self.kis_hub_panel: KisApiHubPanel | None = None
         self._hts_screen_actions: list[QAction] = []
         self._act_profile_paper: QAction | None = None
         self._act_profile_live: QAction | None = None
@@ -61,10 +63,12 @@ class MainShell(QMainWindow):
             self.history_panel = HistoryPnPlaceholder(self.quick, self)
             self.order_extras = OrderExtrasPanel(self.quick, self)
             self.ml_model_panel = MLModelPanel(self.quick, self)
+            self.kis_hub_panel = KisApiHubPanel(self, self.quick, self)
             self.quick.attach_home_dashboard(self.dashboard_panel)
             order = (
                 (self.dashboard_panel, "현황"),
                 (self.stock_analysis_panel, "종목 조회"),
+                (self.kis_hub_panel, "KIS 기능"),
                 (self.ml_model_panel, "전략/자동매매 준비"),
                 (self.quick, "매매·주문"),
                 (self.news_panel, "뉴스·공시"),
@@ -160,6 +164,8 @@ class MainShell(QMainWindow):
                         "시세와 차트",
                     ),
                 )
+            if self.kis_hub_panel is not None:
+                nav.append(("KIS 기능", self.kis_hub_panel, "OpenAPI 전체 목록·화면 매핑"))
             if self.ml_model_panel is not None:
                 nav.append(("전략/자동매매 준비", self.ml_model_panel, "전략 검토와 데모 학습"))
             nav.append(("매매·주문", self.quick, "주문 입력"))

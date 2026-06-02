@@ -127,8 +127,7 @@ def test_abnormal_balance_rt_cd_nonzero(main_window, qtbot, monkeypatch) -> None
     respx.get(bal_re).mock(return_value=httpx.Response(200, json={"rt_cd": "9", "msg1": "balance_err"}))
 
     fill_paper_profile_fields(main_window)
-    main_window.cano.setText("12345678")
-    main_window.acnt_prdt.setText("01")
+    fill_valid_cano_for_orders(main_window)
 
     qtbot.mouseClick(main_window.btn_bal, Qt.MouseButton.LeftButton)
     qtbot.wait(800)
@@ -142,9 +141,13 @@ def test_boundary_cano_invalid_shows_warning(main_window, qtbot, monkeypatch) ->
 
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warns.append(str(a[2]) if len(a) > 2 else ""))
 
+    from gui_desktop.gui_settings import persist_account_fields
+
     fill_paper_profile_fields(main_window)
+    persist_account_fields(cano="", acnt_prdt_cd="01")
     main_window.cano.setText("123")
     main_window.acnt_prdt.setText("01")
+    main_window.refresh_account_combo()
 
     qtbot.mouseClick(main_window.btn_bal, Qt.MouseButton.LeftButton)
     qtbot.wait(300)

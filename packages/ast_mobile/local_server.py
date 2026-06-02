@@ -16,6 +16,7 @@ from ast_mobile.balance_summary import summarize_balance_for_ui
 from ast_mobile.mobile_settings import (
     load_gui_settings,
     persist_account_fields,
+    resolve_default_account_from_secrets,
     save_startup_profile_kind,
 )
 from event_store.sqlite_store import EventStore
@@ -100,10 +101,11 @@ def _audit(profile: str, event_type: str, payload: dict[str, Any]) -> None:
 
 def _sync_state_from_disk() -> None:
     gs = load_gui_settings()
+    fallback = resolve_default_account_from_secrets(profile_kind=gs.startup_profile_kind)
     with _state_lock:
         _state["profile_kind"] = gs.startup_profile_kind
-        _state["cano"] = gs.account_cano
-        _state["acnt_prdt"] = gs.account_acnt_prdt_cd or "01"
+        _state["cano"] = gs.account_cano or (fallback[0] if fallback else "")
+        _state["acnt_prdt"] = gs.account_acnt_prdt_cd or (fallback[1] if fallback else "01") or "01"
 
 
 def _build_profile_model() -> KisProfile:

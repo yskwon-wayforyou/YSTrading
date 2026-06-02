@@ -31,6 +31,7 @@
 7. [UI-005-cursor-light-theme.md](./UI-005-cursor-light-theme.md) — Cursor Light QPalette
 8. O-01~03 확정: [ADR-007](../adr/ADR-007-connectivity-and-shared-math-v1.md) (배경 설명 [DEC-003](../decision/DEC-003-open-issues-guide.md))
 9. [UI-006-android-voice-nl.md](./UI-006-android-voice-nl.md) — Android 음성·자연어 매매 (UC-013)
+10. [UI-007-kis-api-hub-storyboard.md](./UI-007-kis-api-hub-storyboard.md) — KIS OpenAPI 전체 기능 허브
 
 ## 관련 설계
 

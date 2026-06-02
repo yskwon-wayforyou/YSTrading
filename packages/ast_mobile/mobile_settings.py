@@ -117,6 +117,31 @@ def persist_account_fields(*, cano: str, acnt_prdt_cd: str) -> GuiPersistentSett
     return gs
 
 
+def resolve_default_account_from_secrets(*, profile_kind: str) -> tuple[str, str] | None:
+    """Resolve (cano, prdt) for 'no input' mobile/server flows.
+
+    KIS OpenAPI generally requires CANO/ACNT_PRDT_CD, but does not expose a
+    general-purpose account listing endpoint. For personal use, we therefore
+    prefer encrypted secrets as the source of truth.
+    """
+
+    try:
+        from yst_credentials import load_credentials
+
+        creds = load_credentials()
+        canos = creds.accounts_for_profile(profile_kind)
+        cano = canos[0].strip() if canos else ""
+        if len(cano) != 8 or not cano.isdigit():
+            return None
+        gs = load_gui_settings()
+        prdt = (gs.account_acnt_prdt_cd or "01").strip() or "01"
+        if len(prdt) != 2 or not prdt.isdigit():
+            prdt = "01"
+        return cano, prdt
+    except Exception:
+        return None
+
+
 def save_startup_profile_kind(kind: str) -> None:
     if kind not in (ProfileKind.PAPER.value, ProfileKind.LIVE.value):
         return

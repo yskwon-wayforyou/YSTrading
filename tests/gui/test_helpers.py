@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 
+from gui_desktop.gui_settings import persist_account_fields
 from kis_core.config import DEFAULT_KIS_LIVE_BASE_URL_STR, DEFAULT_KIS_PAPER_BASE_URL_STR
 
 
@@ -45,8 +46,12 @@ def fill_paper_profile_fields(mw) -> None:
 def fill_valid_cano_for_orders(mw) -> None:
     """주문·잔고 API에 필요한 8자리 계좌·상품코드를 채웁니다(테스트용)."""
 
+    persist_account_fields(cano="12345678", acnt_prdt_cd="01")
     mw.cano.setText("12345678")
     mw.acnt_prdt.setText("01")
+    refresh = getattr(mw, "refresh_account_combo", None)
+    if callable(refresh):
+        refresh()
 
 
 def fill_live_profile_fields(mw) -> None:
