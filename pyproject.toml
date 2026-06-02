@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ystrading"
-version = "0.2.0"
+version = "0.1.13"
 description = "YSTrading — KIS API personal trading GUI with addon ML hooks"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -76,6 +76,8 @@ addons = "packages/addons"
 yst_logging = "packages/yst_logging"
 yst_config = "packages/yst_config"
 yst_credentials = "packages/yst_credentials"
+trading_modes = "packages/trading_modes"
+yst_ui = "packages/yst_ui"
 
 [tool.ruff]
 line-length = 120

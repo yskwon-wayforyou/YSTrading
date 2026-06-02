@@ -1,4 +1,3 @@
-# UC-002 Normal scenario — UI keyword expectations (optional, used by analyze_step)
 steps:
   - title: "1. 모의투자 프로필 확인"
     ui_contains: ["모의투자"]

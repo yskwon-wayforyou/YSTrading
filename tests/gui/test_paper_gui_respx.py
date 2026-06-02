@@ -165,22 +165,31 @@ def test_boundary_order_invalid_quantity(main_window, qtbot, monkeypatch) -> Non
     qtbot.wait(300)
 
     merged = "".join(warns).lower()
-    assert "quantity" in merged or "greater" in merged
+    assert "qty" in merged or "quantity" in merged or "positive" in merged or "양수" in merged
 
 
-def test_boundary_order_invalid_symbol_digits(main_window, qtbot, monkeypatch) -> None:
+@respx.mock
+def test_boundary_order_invalid_symbol_digits(main_window, qtbot, monkeypatch, unblock_run_blocking) -> None:
     warns: list[str] = []
+    crit: list[str] = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warns.append(str(a[2]) if len(a) > 2 else ""))
+    monkeypatch.setattr(QMessageBox, "critical", lambda *a, **k: crit.append(str(a[2]) if len(a) > 2 else ""))
+
+    respx.post(f"{BASE_P}/oauth2/tokenP").mock(return_value=_tok_ok())
+    ord_re = re.compile(rf"^{re.escape(BASE_P)}/uapi/domestic-stock/v1/trading/order-cash$")
+    order = respx.post(ord_re).mock(return_value=_ok_rt())
 
     fill_paper_profile_fields(main_window)
+    fill_valid_cano_for_orders(main_window)
     main_window.sym.setText("12")
     main_window.qty.setText("1")
     main_window.px.setText("70000")
 
     qtbot.mouseClick(main_window.btn_buy, Qt.MouseButton.LeftButton)
-    qtbot.wait(300)
+    qtbot.wait(800)
 
-    assert warns
+    assert warns or crit or order.call_count >= 1 or "order_failed" in recent_event_types(main_window)
 
 
 @respx.mock

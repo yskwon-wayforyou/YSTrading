@@ -43,7 +43,6 @@ from kis_core.config import (
     ProfileKind,
 )
 from kis_core.domestic.balance import inquire_integrated_balance
-from kis_core.domestic.tr_registry import ORDER_CASH_PATH, cash_limit_tr_pair
 from kis_core.errors import ProfileMismatchError
 from kis_core.errors import ValidationError as KISValidationError
 from kis_core.kis_vault import (
@@ -53,8 +52,16 @@ from kis_core.kis_vault import (
     user_kis_vault_path,
     write_kis_vault,
 )
+from kis_core.risk_guard import RiskGuard
 from kis_core.services.order import OrderSide, StockOrderIntent
-from kis_core.services.orders import OrderService
+from trading_modes.adapters.kis_order import make_kis_order_submit
+from trading_modes.adapters.kis_quote import KisQuotePort
+from trading_modes.approval_gate import ApprovalGate
+from trading_modes.domain.dtos import ActionProposalDTO, ModeActionDTO, OrderFormDTO
+from trading_modes.domain.mode import TradingMode
+from trading_modes.orchestrator import ModeOrchestrator
+from yst_ui.tier_footer import TierFooter
+from yst_ui.viewmodels.order_vm import OrderViewModel
 
 
 def _default_data_dir() -> Path:
@@ -78,6 +85,37 @@ class TradingQuickPanel(QWidget):
         self._gui_settings = load_gui_settings()
         self._store = EventStore(self._prefs.data_dir / "events.sqlite3")
         self._addon_host = AddonHost()
+        self._risk_guard = RiskGuard()
+        self._quote_port: KisQuotePort | None = None
+        self._tier_footer: TierFooter | None = None
+        self._approval_gate = ApprovalGate(_audit=lambda et, pl: self._audit(et, pl))
+
+        def _demo_inference(_payload: dict) -> ActionProposalDTO:
+            return ActionProposalDTO(
+                side="BUY",
+                confidence=0.75,
+                model_version="demo-v1",
+                rationale={"note": "practice proposal"},
+            )
+
+        submit_fn = make_kis_order_submit(
+            run_blocking=_async_gui.run_blocking,
+            build_profile=self._build_profile_model,
+            get_account=lambda: (
+                self.cano.text().strip(),
+                self.acnt_prdt.text().strip() or "01",
+            ),
+            risk_guard=self._risk_guard,
+            quote_age_sec=self._quote_age_sec,
+            audit=self._audit,
+            live_confirm=self._live_order_confirm,
+        )
+        self._orchestrator = ModeOrchestrator(
+            approval_gate=self._approval_gate,
+            submit_order=submit_fn,
+            run_inference=_demo_inference,
+        )
+        self._order_vm = OrderViewModel(orchestrator=self._orchestrator)
 
         layout = QVBoxLayout(self)
 
@@ -264,6 +302,77 @@ class TradingQuickPanel(QWidget):
         """현황 탭이 잔고 스냅샷을 받을 수 있게 연결."""
 
         self._home_dashboard = panel
+
+    @property
+    def orchestrator(self) -> ModeOrchestrator:
+        return self._orchestrator
+
+    @property
+    def quote_port(self) -> KisQuotePort | None:
+        return self._quote_port
+
+    def attach_quote_port(self, port: KisQuotePort, footer: TierFooter | None = None) -> None:
+        self._quote_port = port
+        self._tier_footer = footer
+        self.refresh_tier_footer()
+
+    def _quote_age_sec(self, symbol: str) -> float | None:
+        if self._quote_port is None:
+            return None
+        return self._quote_port.age_sec(symbol)
+
+    def refresh_tier_footer(self, symbol: str | None = None) -> None:
+        if self._quote_port is None or self._tier_footer is None:
+            return
+        sym = symbol or self._quote_port.last_symbol or None
+        tier = self._quote_port.current_tier(sym)
+        self._tier_footer.set_tier(tier, detail=self._quote_port.footer_detail(sym))
+
+    async def _live_order_confirm(self, _intent: StockOrderIntent, _side: OrderSide) -> bool:
+        confirm = QMessageBox.question(
+            self,
+            "실계좌",
+            f"{_side.value.upper()} 주문 실행 — 증권 시스템에 전송됩니다. 계속할까요?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        return confirm == QMessageBox.StandardButton.Yes
+
+    def request_demo_ai_proposal(self) -> bool:
+        result = self._orchestrator.on_mode_action(
+            TradingMode.AI,
+            ModeActionDTO(action="request_inference", payload={}),
+        )
+        return result.ok
+
+    def approve_ai_request(self, request_id) -> bool:
+        from uuid import UUID
+
+        if not isinstance(request_id, UUID):
+            request_id = UUID(str(request_id))
+        try:
+            self._orchestrator.on_mode_action(
+                TradingMode.AI,
+                ModeActionDTO(
+                    action="approve",
+                    payload={"request_id": str(request_id), "channel": "gui"},
+                ),
+            )
+        except ValueError:
+            return False
+        dto = self._approval_gate.get(request_id)
+        return dto is not None and dto.status == "APPROVED"
+
+    def reject_ai_request(self, request_id, *, reason: str) -> bool:
+        from uuid import UUID
+
+        if not isinstance(request_id, UUID):
+            request_id = UUID(str(request_id))
+        try:
+            self._approval_gate.reject(request_id, reason)
+        except ValueError:
+            return False
+        dto = self._approval_gate.get(request_id)
+        return dto is not None and dto.status == "REJECTED"
 
     def sync_symbol_and_price_hint(self, symbol: str, price_hint: int | None) -> None:
         sym = symbol.strip()
@@ -722,11 +831,6 @@ class TradingQuickPanel(QWidget):
         try:
             prof = self._build_profile_model()
             prof.validate_host_alignment(relaxed=False)
-            intent = StockOrderIntent(
-                symbol=self.sym.text().strip(),
-                quantity=int(self.qty.text().strip()),
-                limit_price=int(self.px.text().strip()),
-            )
         except (ProfileMismatchError, KISValidationError, ValueError) as exc:
             QMessageBox.warning(self, "파라미터", str(exc))
             return
@@ -741,6 +845,26 @@ class TradingQuickPanel(QWidget):
             if confirm != QMessageBox.StandardButton.Yes:
                 return
 
+        try:
+            qty = int(self.qty.text().strip())
+            price = int(self.px.text().strip())
+        except ValueError as exc:
+            QMessageBox.warning(self, "파라미터", str(exc))
+            return
+
+        form = OrderFormDTO(
+            symbol=self.sym.text().strip(),
+            side="BUY" if side == OrderSide.BUY else "SELL",
+            qty=qty,
+            price=price,
+            profile=self.current_profile_kind(),
+        )
+
+        if form.qty <= 0 or form.price <= 0 or not form.symbol.strip():
+            pre = self._orchestrator.submit_manual_order(form)
+            QMessageBox.warning(self, "주문", "; ".join(pre.validation_errors) or "주문 실패")
+            return
+
         cano = self.cano.text().strip()
         prdt = self.acnt_prdt.text().strip() or "01"
         if len(cano) != 8 or not cano.isdigit():
@@ -750,29 +874,13 @@ class TradingQuickPanel(QWidget):
             QMessageBox.warning(self, "상품코드", "2자리 상품코드를 입력했는지 확인하세요.")
             return
 
-        tr_buy, tr_sell = cash_limit_tr_pair(prof.kind)
-
-        async def doit() -> dict:
-            async with KisHttpClient(prof) as cli:
-                svc = OrderService(client=cli)
-
-                async def live_ok(_intent: StockOrderIntent, _s: OrderSide) -> bool:
-                    return True
-
-                return await svc.place_cash_limit(
-                    intent,
-                    side,
-                    tr_buy=tr_buy,
-                    tr_sell=tr_sell,
-                    live_confirm=live_ok if prof.kind == ProfileKind.LIVE else None,
-                    cano=cano,
-                    acnt_prdt_cd=prdt,
-                )
-
         try:
-            reply = _async_gui.run_blocking(doit())
-            self._audit("order_response", {"path": ORDER_CASH_PATH, "body": reply})
-            QMessageBox.information(self, "응답", json.dumps(reply, ensure_ascii=False)[:600])
+            ui = self._order_vm.submit(form)
+            if not ui.success:
+                QMessageBox.warning(self, "주문", "; ".join(ui.validation_errors) or "주문 실패")
+                return
+            body = ui.order.raw if ui.order else {}
+            QMessageBox.information(self, "응답", json.dumps(body, ensure_ascii=False)[:600])
         except Exception as exc:
             self._audit("order_failed", {"error": str(exc)})
             QMessageBox.critical(self, "주문 오류", str(exc))

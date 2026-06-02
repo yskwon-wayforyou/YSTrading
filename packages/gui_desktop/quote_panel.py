@@ -232,6 +232,10 @@ class QuotePanel(QWidget):
             self._fill_headline(out_flat)
             self._fill_table(out_flat)
             px = extract_quote_int(out_flat, "stck_prpr", "STCK_PRPR")
+            port = self._quick.quote_port
+            if port is not None and px is not None:
+                port.put_rest_snapshot(sym, float(px))
+                self._quick.refresh_tier_footer(sym)
             self._quick.sync_symbol_and_price_hint(sym, px)
             QMessageBox.information(
                 self,

@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from gui_desktop.approval_queue_widget import ApprovalQueueWidget
+
 if TYPE_CHECKING:
     from gui_desktop.trading_quick_panel import TradingQuickPanel
 
@@ -43,4 +45,8 @@ class MLModelPanel(QWidget):
         )
         hint.setWordWrap(True)
         lay.addWidget(hint)
+
+        self._approval_queue = ApprovalQueueWidget(quick, self)
+        lay.addWidget(self._approval_queue)
+
         lay.addStretch(1)

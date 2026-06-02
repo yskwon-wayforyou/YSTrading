@@ -20,6 +20,7 @@ from gui_desktop.stock_analysis_panel import StockAnalysisPanel
 from gui_desktop.trading_quick_panel import TradingQuickPanel
 from kis_core.config import ProfileKind
 from kis_core.ws_optional import KisRealtimeHub
+from trading_modes.adapters.kis_quote import KisQuotePort
 from yst_ui.tier_footer import TierFooter
 
 
@@ -30,7 +31,12 @@ class MainShell(QMainWindow):
         gs0 = load_gui_settings()
         self.quick = TradingQuickPanel(self)
 
-        self._hub = KisRealtimeHub()
+        def _on_ws_rest_poll() -> None:
+            self.quick.refresh_tier_footer()
+
+        self._hub = KisRealtimeHub(on_rest_poll=_on_ws_rest_poll)
+        self._quote_port = KisQuotePort(hub=self._hub)
+        self._tier_footer = TierFooter()
         self.dashboard_panel: HtsDashboardPanel | None = None
         self.stock_analysis_panel: StockAnalysisPanel | None = None
         self.quote_panel: QuotePanel | None = None
@@ -74,11 +80,9 @@ class MainShell(QMainWindow):
             self.setCentralWidget(self.quick)
 
         self._build_menus()
-        tier = "C" if self._hub.fallback_active else ("B" if self._hub.requested_via_env else "C")
-        self._tier_footer = TierFooter(self)
-        self._tier_footer.set_tier(tier, detail=self._hub.status_line())
+        self.quick.attach_quote_port(self._quote_port, self._tier_footer)
         self.statusBar().addPermanentWidget(self._tier_footer, 1)
-        self.statusBar().showMessage(self._hub.status_line())
+        self._tier_footer.set_tier("A", detail=self._hub.status_line())
 
     def _focus_tab(self, w: QWidget) -> None:
         if self._tabs is None:
